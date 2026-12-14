@@ -1305,3 +1305,19 @@ footer a:hover {
   .baliHero .description{font-size:12px;max-width:290px}
   .baliHero .heroFootnote{margin-top:15px}
 }
+
+
+/* Reveal the left-side character in the BALI poster */
+.baliHero .heroShade{
+  background:
+    linear-gradient(90deg,rgba(5,6,9,.12) 0%,rgba(5,6,9,.06) 48%,rgba(5,6,9,.10) 100%),
+    linear-gradient(0deg,rgba(5,6,9,.38) 0%,transparent 48%,rgba(5,6,9,.04) 100%);
+}
+.baliHero .heroCopy{
+  background:linear-gradient(90deg,rgba(5,6,9,.82),rgba(5,6,9,.48));
+}
+@media(max-width:700px){
+  .baliHero .heroShade{
+    background:linear-gradient(0deg,rgba(5,6,9,.48) 0%,rgba(5,6,9,.08) 58%,rgba(5,6,9,.02) 100%);
+  }
+}
