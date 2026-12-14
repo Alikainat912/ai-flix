@@ -824,15 +824,7 @@ function App() {
             {activePage === 'home' && (
               <section className="hero heroPremium baliHero" style={{backgroundImage:"url(/bali-coming-soon.jpg)"}}>
                 <div className="heroShade" />
-                <div className="heroCopy">
-                  <div className="heroKicker"><span /> THE NEXT AI FLIX ORIGINAL</div>
-                  <div className="eyebrow">A FEATURE FILM BY KAINAT ALI</div>
-                  <p className="description">A story of love, ambition and destiny. Coming soon to AI FLIX.</p>
-                  <div className="actions">
-                    <button className="primary heroWatch" onClick={()=>changePage('browse')}>Explore AI FLIX <ChevronRight size={18}/></button>
-                  </div>
-                  <div className="heroFootnote">AI FLIX ORIGINALS <span>—</span> CINEMA WITHOUT BORDERS</div>
-                </div>
+                <button className="primary baliExploreButton" onClick={()=>changePage('browse')}>Explore AI FLIX <ChevronRight size={18}/></button>
                 <div className="heroIndex"><strong>01</strong><span> / COMING SOON</span></div>
               </section>
             )}
