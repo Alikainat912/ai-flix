@@ -822,7 +822,7 @@ function App() {
           <>
             {/* CINEMATIC HOMEPAGE HERO */}
             {activePage === 'home' && heroFilm && (
-              <section className="hero heroPremium" style={{backgroundImage:"url(/images/hero.jpg)"}}>
+              <section className="hero heroPremium" style={{backgroundImage:"url(/hero.jpg)"}}>
                 <div className="heroShade" />
                 <div className="heroCopy">
                   <div className="heroKicker"><span /> THE HOME OF ORIGINAL STORIES</div>
