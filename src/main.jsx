@@ -820,43 +820,27 @@ function App() {
           /* HOME AND MOVIE BROWSE PAGES */
 
           <>
-            {/* CINEMATIC HOMEPAGE HERO */}
-            {activePage === 'home' && heroFilm && (
-              <section className="hero heroPremium" style={{backgroundImage:"url(/hero.jpg)"}}>
+            {/* BALI — FLAGSHIP HOMEPAGE HERO */}
+            {activePage === 'home' && (
+              <section className="hero heroPremium baliHero" style={{backgroundImage:"url(/bali-coming-soon.jpg)"}}>
                 <div className="heroShade" />
                 <div className="heroCopy">
-                  <div className="heroKicker"><span /> THE HOME OF ORIGINAL STORIES</div>
-                  <div className="eyebrow">FEATURED FILM · {heroFilm.year}</div>
-                  <h1>{heroFilm.title}</h1>
-                  <p className="heroMeta">{heroFilm.genre} <span>•</span> {heroFilm.runtime} <span>•</span> {heroFilm.country}</p>
-                  <p className="description">{heroFilm.description}</p>
+                  <div className="heroKicker"><span /> THE NEXT AI FLIX ORIGINAL</div>
+                  <div className="eyebrow">A FEATURE FILM BY KAINAT ALI</div>
+                  <h1>BALI</h1>
+                  <p className="heroMeta">LOVE <span>•</span> POWER <span>•</span> DESTINY</p>
+                  <p className="description">A story of love, ambition and destiny. Coming soon to AI FLIX.</p>
                   <div className="actions">
-                    <button className="primary heroWatch" onClick={()=>openFilm(heroFilm)}><Play size={18} fill="currentColor"/> Watch the film</button>
-                    <button className="secondary heroSave" onClick={()=>toggleWatchlist(heroFilm.id)}>{watchlist.includes(String(heroFilm.id))?<Check size={18}/>:<Plus size={18}/>} {watchlist.includes(String(heroFilm.id))?'Saved to My List':'Add to My List'}</button>
+                    <button className="primary heroWatch" onClick={()=>changePage('browse')}>Discover AI FLIX <ChevronRight size={18}/></button>
+                    <span className="baliComingLabel">COMING SOON</span>
                   </div>
                   <div className="heroFootnote">AI FLIX ORIGINALS <span>—</span> CINEMA WITHOUT BORDERS</div>
                 </div>
-                <div className="heroIndex"><strong>01</strong><span> / FEATURED</span></div>
+                <div className="heroIndex"><strong>01</strong><span> / COMING SOON</span></div>
               </section>
             )}
 
-            {/* BALI FEATURE — COMING SOON */}
-            {activePage === 'home' && !query && (
-              <section className="baliComingSection">
-                <div className="baliComingImage">
-                  <img src="/bali-coming-soon.jpg" alt="Bali — AI FLIX upcoming film" />
-                  <div className="baliComingShade" />
-                  <div className="baliComingCopy">
-                    <span className="eyebrow">AN UPCOMING AI FLIX FEATURE</span>
-                    <h2>BALI</h2>
-                    <p>LOVE · POWER · DESTINY</p>
-                    <span className="baliComingLabel">COMING SOON</span>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {/* FILM CATALOGUE */}
+                        {/* FILM CATALOGUE */}
 
             <section className="section">
               <div className="sectionHead">
