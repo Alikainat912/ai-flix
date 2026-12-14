@@ -840,6 +840,22 @@ function App() {
               </section>
             )}
 
+            {/* BALI FEATURE — COMING SOON */}
+            {activePage === 'home' && !query && (
+              <section className="baliComingSection">
+                <div className="baliComingImage">
+                  <img src="/bali-coming-soon.jpg" alt="Bali — AI FLIX upcoming film" />
+                  <div className="baliComingShade" />
+                  <div className="baliComingCopy">
+                    <span className="eyebrow">AN UPCOMING AI FLIX FEATURE</span>
+                    <h2>BALI</h2>
+                    <p>LOVE · POWER · DESTINY</p>
+                    <span className="baliComingLabel">COMING SOON</span>
+                  </div>
+                </div>
+              </section>
+            )}
+
             {/* FILM CATALOGUE */}
 
             <section className="section">
