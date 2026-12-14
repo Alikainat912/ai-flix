@@ -1279,3 +1279,14 @@ footer a:hover {
 .manifestoBand .eyebrow{margin-bottom:20px}
 .manifestoBand p{color:#a9aab2;font-size:13px}
 @media(max-width:700px){.heroPremium{min-height:650px;padding:55px 6% 75px;background-position:58% center}.heroShade{background:linear-gradient(0deg,#08090d,rgba(5,6,9,.88) 28%,rgba(5,6,9,.3) 75%,rgba(5,6,9,.25))}.heroPremium h1{font-size:clamp(40px,11vw,58px);letter-spacing:-1.7px}.heroKicker{margin-bottom:24px;font-size:8px;letter-spacing:1.6px}.heroIndex{right:6%;bottom:24px}.heroFootnote{margin-top:30px;font-size:8px}.editorialIntro{padding:55px 6%;display:block}.editorialIntro h2,.slateCopy h2,.manifestoBand h2{font-size:43px}.editorialIntro>p{margin-top:22px;font-size:13px}.visualDiscover{padding:48px 5%}.visualDiscoverHead{align-items:flex-start;flex-direction:column;gap:8px}.moodGrid{grid-template-columns:1fr;gap:12px}.moodTile{min-height:190px}.slateSection{padding:55px 6%;grid-template-columns:1fr;gap:32px}.slateArtwork{min-height:270px}.slateMonogram{font-size:82px}.manifestoBand{padding:65px 6%}}
+
+/* BALI COMING SOON FEATURE */
+.baliComingSection{padding:34px 5.5% 20px;background:#08090d}
+.baliComingImage{position:relative;min-height:360px;overflow:hidden;border:1px solid #3b2223;border-radius:8px;background:#140b0d}
+.baliComingImage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.baliComingShade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,8,.84),rgba(5,5,8,.38) 52%,rgba(5,5,8,.05)),linear-gradient(0deg,rgba(5,5,8,.35),transparent 55%)}
+.baliComingCopy{position:relative;z-index:1;padding:58px 7%;max-width:600px;color:#fff}
+.baliComingCopy h2{margin:12px 0 2px;font-family:Georgia,serif;font-size:clamp(54px,8vw,100px);line-height:.95;letter-spacing:5px;color:#f0cf85;text-shadow:0 3px 24px #000}
+.baliComingCopy p{margin:14px 0 24px;letter-spacing:4px;font-size:12px;font-weight:700}
+.baliComingLabel{display:inline-block;padding:11px 23px;background:#b20f25;color:#fff;font-size:13px;font-weight:900;letter-spacing:2px;border:1px solid #f35b64}
+@media(max-width:700px){.baliComingSection{padding:24px 5% 12px}.baliComingImage{min-height:270px}.baliComingCopy{padding:42px 7%}.baliComingCopy h2{font-size:58px}.baliComingCopy p{font-size:10px;letter-spacing:2px}}
