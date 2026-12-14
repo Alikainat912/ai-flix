@@ -78,7 +78,8 @@ const FALLBACK_SERIES = [
     description:
       'A perfect marriage. An impossible message. A secret that refuses to stay buried.',
     runtime: '24 min',
-    poster: 'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/Screenshot_20261101_112024_Flow.jpg',
+    poster:
+      'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/Screenshot_20261101_112024_Flow.jpg',
     episodes: [
       {
         id: 'tow-ep1',
@@ -88,14 +89,14 @@ const FALLBACK_SERIES = [
         videoUrl: 'https://www.youtube.com/embed/gnG1yl_y6wk',
         status: 'available'
       },
-{
-  id: 'tow-ep2',
-  number: 2,
-  title: 'Someone Knows',
-  runtime: '5 min',
-  videoUrl: 'https://www.youtube.com/embed/_jK9XKsgwWw',
-  status: 'available'
-},
+      {
+        id: 'tow-ep2',
+        number: 2,
+        title: 'Someone Knows',
+        runtime: '5 min',
+        videoUrl: 'https://www.youtube.com/embed/_jK9XKsgwWw',
+        status: 'available'
+      },
       {
         id: 'tow-ep3',
         number: 3,
@@ -121,6 +122,21 @@ const FALLBACK_SERIES = [
         status: 'upcoming'
       }
     ]
+  }
+];
+
+// --------------------------------------------------
+// UPCOMING ORIGINALS
+// --------------------------------------------------
+
+const UPCOMING_ORIGINALS = [
+  {
+    id: 'bali',
+    title: 'BALI',
+    category: 'Upcoming Original Film',
+    description:
+      'An upcoming AI FLIX Original production. More details and exclusive updates coming soon.',
+    status: 'COMING SOON'
   }
 ];
 
@@ -225,7 +241,7 @@ function App() {
             description:
               movie.description ||
               existingFilm?.description ||
-              'An original film from AI Flix.',
+              'An original film from AI FLIX.',
             poster:
               movie.poster_url?.trim() ||
               existingFilm?.poster ||
@@ -627,13 +643,11 @@ function App() {
                       {episode.title}
                     </h3>
 
-                    <p
-                      style={{
-                        margin: 0,
-                        color: '#999',
-                        fontSize: '13px'
-                      }}
-                    >
+                    <p style={{
+                      margin: 0,
+                      color: '#999',
+                      fontSize: '13px'
+                    }}>
                       Episode {episode.number} • {episode.runtime}
                     </p>
                   </div>
@@ -662,7 +676,7 @@ function App() {
 
           <section className="section">
             <div className="sectionHead">
-              <h2>AI Flix Original Series</h2>
+              <h2>AI FLIX Original Series</h2>
             </div>
 
             <div className="grid">
@@ -679,33 +693,9 @@ function App() {
                   {series.poster ? (
                     <img src={series.poster} alt={series.title} />
                   ) : (
-                    <div
-                      style={{
-                        aspectRatio: '2 / 3',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        textAlign: 'center',
-                        padding: '20px',
-                        boxSizing: 'border-box',
-                        background:
-                          'linear-gradient(145deg, #29202b, #09090d)'
-                      }}
-                    >
-                      <div>
-                        <div className="eyebrow">AI FLIX ORIGINAL</div>
-                        <h2
-                          style={{
-                            fontFamily: 'Georgia, serif',
-                            fontSize: '28px'
-                          }}
-                        >
-                          THE OTHER WOMAN
-                        </h2>
-                        <p style={{ color: '#aaa' }}>
-                          A psychological thriller
-                        </p>
-                      </div>
+                    <div className="seriesPosterPlaceholder">
+                      <div className="eyebrow">AI FLIX ORIGINAL</div>
+                      <h2>THE OTHER WOMAN</h2>
                     </div>
                   )}
 
@@ -773,12 +763,10 @@ function App() {
                       onClick={() => openFilm(film)}
                     >
                       <img src={film.poster} alt={film.title} />
-
                       <div className="cardOverlay">
                         <span>{film.runtime}</span>
                         <span>{film.genre}</span>
                       </div>
-
                       <div className="cardBody">
                         <h3>{film.title}</h3>
                         <p>{film.country} • {film.year}</p>
@@ -882,9 +870,8 @@ function App() {
                     ? 'Search Results'
                     : activePage === 'browse'
                       ? 'Browse Our Films'
-                      : 'AI Flix Originals'}
+                      : 'AI FLIX Original Films'}
                 </h2>
-
                 <ChevronRight size={20} />
               </div>
 
@@ -898,7 +885,6 @@ function App() {
                   <p>
                     Try another search or check back for future releases.
                   </p>
-
                   {query && (
                     <button
                       className="secondary"
@@ -917,12 +903,10 @@ function App() {
                       onClick={() => openFilm(film)}
                     >
                       <img src={film.poster} alt={film.title} />
-
                       <div className="cardOverlay">
                         <span>{film.runtime}</span>
                         <span>{film.genre}</span>
                       </div>
-
                       <div className="cardBody">
                         <h3>{film.title}</h3>
                         <p>{film.country} • {film.year}</p>
@@ -933,12 +917,12 @@ function App() {
               )}
             </section>
 
-            {/* SERIES BELOW FILMS ON HOMEPAGE */}
+            {/* ORIGINAL SERIES */}
 
             {!query && activePage === 'home' && (
               <section className="section seriesFeatured">
                 <div className="sectionHead">
-                  <h2>AI Flix Original Series</h2>
+                  <h2>AI FLIX Original Series</h2>
                   <ChevronRight size={20} />
                 </div>
 
@@ -953,29 +937,18 @@ function App() {
                     style={{ cursor: 'pointer' }}
                   >
                     <div className="seriesFeaturePoster">
-                      {series.poster ? (
-                        <img src={series.poster} alt={series.title} />
-                      ) : (
-                        <div className="seriesPosterPlaceholder">
-                          <span>AI FLIX ORIGINAL</span>
-                          <h2>THE OTHER WOMAN</h2>
-                          <p>A psychological thriller</p>
-                        </div>
-                      )}
+                      <img src={series.poster} alt={series.title} />
                     </div>
 
                     <div className="seriesFeatureInfo">
                       <span className="eyebrow">
                         AI FLIX ORIGINAL SERIES
                       </span>
-
                       <h2>{series.title}</h2>
                       <p>{series.genre}</p>
-
                       <p>
                         {series.episodes.length} Episodes · {series.language}
                       </p>
-
                       <button
                         className="primary"
                         onClick={(event) => {
@@ -992,32 +965,139 @@ function App() {
               </section>
             )}
 
-            {/* HOMEPAGE LOWER SECTIONS */}
+            {/* BRAND INTRODUCTION */}
 
             {!query && activePage === 'home' && (
               <>
                 <section className="section">
-                  <div className="sectionHead">
-                    <h2>More Original Films Coming Soon</h2>
-                  </div>
-
-                  <p
+                  <div
                     style={{
-                      color: '#aaa',
-                      maxWidth: '650px',
-                      fontSize: '14px',
-                      lineHeight: '1.9'
+                      padding: '35px 25px',
+                      background: 'linear-gradient(120deg, #17121c, #09090d)',
+                      border: '1px solid #29232e',
+                      borderRadius: '14px'
                     }}
                   >
-                    Discover original stories and independent cinema created
-                    by Kainat Ali. New films will join the AI Flix catalogue
-                    as they are released.
-                  </p>
+                    <div className="eyebrow">
+                      THE HOME OF ORIGINAL ENTERTAINMENT
+                    </div>
+
+                    <h2 style={{
+                      fontSize: 'clamp(27px, 5vw, 42px)',
+                      margin: '12px 0'
+                    }}>
+                      Stories Worth Watching.
+                    </h2>
+
+                    <p style={{
+                      color: '#bbb',
+                      maxWidth: '620px',
+                      lineHeight: 1.8,
+                      fontSize: '15px'
+                    }}>
+                      Discover original films, exclusive series and
+                      extraordinary stories from AI FLIX.
+                      Original Stories. Global Screens.
+                    </p>
+
+                    <button
+                      className="primary"
+                      onClick={() => changePage('browse')}
+                    >
+                      Explore Films
+                    </button>
+                  </div>
                 </section>
+
+                {/* UPCOMING ORIGINALS */}
 
                 <section className="section">
                   <div className="sectionHead">
-                    <h2>Explore AI Cinema</h2>
+                    <h2>Coming Soon to AI FLIX</h2>
+                  </div>
+
+                  {UPCOMING_ORIGINALS.map((production) => (
+                    <article
+                      key={production.id}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns:
+                          'minmax(0, 1fr) minmax(0, 1.2fr)',
+                        gap: '20px',
+                        padding: '16px',
+                        background: '#15171e',
+                        border: '1px solid #292b33',
+                        borderRadius: '14px',
+                        alignItems: 'center'
+                      }}
+                    >
+                      <div
+                        style={{
+                          aspectRatio: '2 / 3',
+                          background:
+                            'linear-gradient(145deg, #30202b, #09090d)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: '8px',
+                          textAlign: 'center',
+                          padding: '15px'
+                        }}
+                      >
+                        <div>
+                          <div className="eyebrow">
+                            AN AI FLIX ORIGINAL
+                          </div>
+                          <h2 style={{
+                            fontFamily: 'Georgia, serif',
+                            fontSize: 'clamp(30px, 5vw, 48px)',
+                            letterSpacing: '3px'
+                          }}>
+                            {production.title}
+                          </h2>
+                          <p style={{
+                            color: '#bbb',
+                            fontSize: '12px'
+                          }}>
+                            {production.status}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="eyebrow">
+                          {production.category}
+                        </div>
+                        <h2 style={{
+                          fontSize: '26px',
+                          margin: '12px 0'
+                        }}>
+                          {production.title}
+                        </h2>
+                        <p style={{
+                          color: '#aaa',
+                          lineHeight: 1.8
+                        }}>
+                          {production.description}
+                        </p>
+                        <span style={{
+                          color: '#ff2948',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          letterSpacing: '2px'
+                        }}>
+                          {production.status}
+                        </span>
+                      </div>
+                    </article>
+                  ))}
+                </section>
+
+                {/* GENRES */}
+
+                <section className="section">
+                  <div className="sectionHead">
+                    <h2>Explore AI FLIX</h2>
                   </div>
 
                   <div className="chips">
@@ -1053,7 +1133,7 @@ function App() {
           AI<span>FLIX</span>
         </div>
 
-        <p>© 2026 AI Flix. Original films. Independent cinema.</p>
+        <p>© 2026 AI FLIX. Original Stories. Global Screens.</p>
 
         <p>
           Support:{' '}
@@ -1086,13 +1166,12 @@ function App() {
             {authMode === 'login' && (
               <div className="modalContent">
                 <div className="eyebrow">WELCOME BACK</div>
-                <h2>Sign in to AI Flix</h2>
+                <h2>Sign in to AI FLIX</h2>
                 <p>Continue exploring original cinema.</p>
 
                 {authError && (
                   <p className="authError">{authError}</p>
                 )}
-
                 {authMessage && (
                   <p className="authMessage">{authMessage}</p>
                 )}
@@ -1141,7 +1220,6 @@ function App() {
                 {authError && (
                   <p className="authError">{authError}</p>
                 )}
-
                 {authMessage && (
                   <p className="authMessage">{authMessage}</p>
                 )}
@@ -1189,11 +1267,9 @@ function App() {
             {authMode === 'account' && user && (
               <div className="modalContent">
                 <div className="eyebrow">YOUR ACCOUNT</div>
-
                 <h2>
-                  {user.user_metadata?.full_name || 'AI Flix Member'}
+                  {user.user_metadata?.full_name || 'AI FLIX Member'}
                 </h2>
-
                 <p>{user.email}</p>
 
                 {authError && (
@@ -1270,10 +1346,7 @@ function App() {
               </p>
 
               <div className="actions">
-                <button
-                  className="primary"
-                  onClick={playSelectedFilm}
-                >
+                <button className="primary" onClick={playSelectedFilm}>
                   <Play size={18} fill="currentColor" />
                   {playing ? 'Playing' : 'Play Film'}
                 </button>
@@ -1337,7 +1410,6 @@ function App() {
               <div className="eyebrow">
                 THE OTHER WOMAN • EPISODE {selectedEpisode.number}
               </div>
-
               <h2>{selectedEpisode.title}</h2>
               <p>AI FLIX ORIGINAL SERIES</p>
             </div>
