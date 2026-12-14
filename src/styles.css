@@ -1290,3 +1290,18 @@ footer a:hover {
 .baliComingCopy p{margin:14px 0 24px;letter-spacing:4px;font-size:12px;font-weight:700}
 .baliComingLabel{display:inline-block;padding:11px 23px;background:#b20f25;color:#fff;font-size:13px;font-weight:900;letter-spacing:2px;border:1px solid #f35b64}
 @media(max-width:700px){.baliComingSection{padding:24px 5% 12px}.baliComingImage{min-height:270px}.baliComingCopy{padding:42px 7%}.baliComingCopy h2{font-size:58px}.baliComingCopy p{font-size:10px;letter-spacing:2px}}
+
+/* BALI flagship hero: keep the poster typography unobstructed */
+.baliHero{background-position:center 38%;align-items:flex-end;padding-bottom:92px}
+.baliHero .heroCopy{width:min(100%,430px);padding:22px 24px;background:linear-gradient(90deg,rgba(5,6,9,.88),rgba(5,6,9,.56));border-left:2px solid var(--red);border-radius:0 5px 5px 0}
+.baliHero .heroKicker{margin-bottom:17px}
+.baliHero .eyebrow{margin-bottom:10px}
+.baliHero .description{max-width:360px;margin:0 0 18px;line-height:1.7}
+.baliHero .heroFootnote{margin-top:20px}
+@media(max-width:700px){
+  .baliHero{min-height:650px;padding:40px 5% 70px;background-position:57% center;align-items:flex-end}
+  .baliHero .heroCopy{width:min(100%,350px);padding:17px 18px;background:linear-gradient(90deg,rgba(5,6,9,.88),rgba(5,6,9,.66))}
+  .baliHero .heroKicker{margin-bottom:13px}
+  .baliHero .description{font-size:12px;max-width:290px}
+  .baliHero .heroFootnote{margin-top:15px}
+}
