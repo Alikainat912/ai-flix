@@ -1,1454 +1,295 @@
-
-import React, { useEffect, useMemo, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import React, { useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
 import {
-  Search,
-  Play,
-  Plus,
-  Check,
-  ChevronRight,
-  Film,
-  User,
-  X
-} from 'lucide-react';
-import './styles.css';
-import { supabase } from './supabase';
-
-// ==================================================
-// AI FLIX — FILM CATALOGUE
-// ==================================================
+  Search, Play, Plus, Check, ChevronRight, Film, User, X, Menu,
+  Home, Clapperboard, Tv, Bookmark, LogOut, ArrowLeft, Sparkles
+} from "lucide-react";
+import "./styles.css";
+import { supabase } from "./supabase";
 
 const FALLBACK_FILMS = [
   {
-    id: 'night-flag',
-    title: 'The Night The Flag Changed',
-    year: 2026,
-    runtime: '22 min',
-    genre: 'Historical Thriller',
-    country: 'Pakistan',
-    creator: 'Kainat Ali',
-    description:
-      'A historical thriller exploring a pivotal night through AI-assisted cinema.',
-    poster:
-      'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/683501478_1786619703436515.jpg',
-    videoUrl: 'https://www.youtube.com/embed/oh3EBozQ19M'
+    id: "night-flag", title: "The Night The Flag Changed", year: 2026,
+    runtime: "22 min", genre: "Historical Thriller", country: "Pakistan",
+    creator: "Kainat Ali",
+    description: "A historical thriller exploring a pivotal night through AI-assisted cinema.",
+    poster: "https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/683501478_1786619703436515.jpg",
+    videoUrl: "https://www.youtube.com/embed/oh3EBozQ19M"
   },
   {
-    id: 'nothing-left-to-lose',
-    title: 'Nothing Left to Lose',
-    year: 2026,
-    runtime: '5 min 46 sec',
-    genre: 'Drama',
-    country: 'Pakistan',
-    creator: 'Kainat Ali',
-    description:
-      'Nothing Left to Lose — an AI-assisted short film by independent filmmaker Kainat Ali.',
-    poster:
-      'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/867052322_1788628477263587.jpg',
-    videoUrl: 'https://www.youtube.com/embed/zG9y4fBlcLw'
+    id: "nothing-left-to-lose", title: "Nothing Left to Lose", year: 2026,
+    runtime: "5 min 46 sec", genre: "Drama", country: "Pakistan",
+    creator: "Kainat Ali",
+    description: "An AI-assisted short film about the moments that change everything.",
+    poster: "https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/867052322_1788628477263587.jpg",
+    videoUrl: "https://www.youtube.com/embed/zG9y4fBlcLw"
   },
   {
-    id: 'unspoken-terminus',
-    title: 'The Unspoken Terminus',
-    year: 2026,
-    runtime: '4 min 10 sec',
-    genre: 'Experimental Sci-Fi',
-    country: 'Pakistan',
-    creator: 'Kainat Ali',
-    description:
-      'A science-fiction meditation on language, mystery, human connection and the boundaries of understanding.',
-    poster:
-      'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/21257650_1788675699651661.jpg',
-    videoUrl: 'https://www.youtube.com/embed/95PDubDKBhI'
+    id: "unspoken-terminus", title: "The Unspoken Terminus", year: 2026,
+    runtime: "4 min 10 sec", genre: "Experimental Sci-Fi", country: "Pakistan",
+    creator: "Kainat Ali",
+    description: "A science-fiction meditation on language, mystery and human connection.",
+    poster: "https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/21257650_1788675699651661.jpg",
+    videoUrl: "https://www.youtube.com/embed/95PDubDKBhI"
   }
 ];
 
-// ==================================================
-// AI FLIX — ORIGINAL SERIES
-// ==================================================
+const FALLBACK_SERIES = [{
+  id: "the-other-woman", title: "The Other Woman", year: 2026,
+  genre: "Psychological Thriller", language: "English", creator: "Kainat Ali",
+  description: "A perfect marriage. An impossible message. A secret that refuses to stay buried.",
+  runtime: "24 min",
+  poster: "https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/Screenshot_20261101_112024_Flow.jpg",
+  episodes: [
+    { id: "tow-ep1", number: 1, title: "The First Message", runtime: "5 min", videoUrl: "https://www.youtube.com/embed/gnG1yl_y6wk", status: "available" },
+    { id: "tow-ep2", number: 2, title: "Someone Knows", runtime: "5 min", videoUrl: "https://www.youtube.com/embed/_jK9XKsgwWw", status: "available" },
+    { id: "tow-ep3", number: 3, title: "The Photograph", runtime: "5 min", videoUrl: "", status: "upcoming" },
+    { id: "tow-ep4", number: 4, title: "Don't Trust Him", runtime: "5 min", videoUrl: "", status: "upcoming" },
+    { id: "tow-ep5", number: 5, title: "The Other Woman", runtime: "4 min", videoUrl: "", status: "upcoming" }
+  ]
+}];
 
-const FALLBACK_SERIES = [
-  {
-    id: 'the-other-woman',
-    title: 'The Other Woman',
-    year: 2026,
-    genre: 'Psychological Thriller',
-    language: 'English',
-    creator: 'Kainat Ali',
-    description:
-      'A perfect marriage. An impossible message. A secret that refuses to stay buried.',
-    runtime: '24 min',
-    poster:
-      'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/Screenshot_20261101_112024_Flow.jpg',
-    episodes: [
-      {
-        id: 'tow-ep1',
-        number: 1,
-        title: 'The First Message',
-        runtime: '5 min',
-        videoUrl: 'https://www.youtube.com/embed/gnG1yl_y6wk',
-        status: 'available'
-      },
-      {
-        id: 'tow-ep2',
-        number: 2,
-        title: 'Someone Knows',
-        runtime: '5 min',
-        videoUrl: 'https://www.youtube.com/embed/_jK9XKsgwWw',
-        status: 'available'
-      },
-      {
-        id: 'tow-ep3',
-        number: 3,
-        title: 'The Photograph',
-        runtime: '5 min',
-        videoUrl: '',
-        status: 'upcoming'
-      },
-      {
-        id: 'tow-ep4',
-        number: 4,
-        title: "Don't Trust Him",
-        runtime: '5 min',
-        videoUrl: '',
-        status: 'upcoming'
-      },
-      {
-        id: 'tow-ep5',
-        number: 5,
-        title: 'The Other Woman',
-        runtime: '4 min',
-        videoUrl: '',
-        status: 'upcoming'
-      }
-    ]
-  }
-];
-
-// ==================================================
-// MAIN APPLICATION
-// ==================================================
+function youtubeEmbed(url) {
+  if (!url) return "";
+  const value = String(url).trim();
+  if (/youtube-nocookie\.com\/embed\//i.test(value)) return value;
+  if (/youtube\.com\/embed\//i.test(value)) return value;
+  try {
+    const parsed = new URL(value);
+    let id = "";
+    if (parsed.hostname.includes("youtu.be")) id = parsed.pathname.slice(1);
+    else if (parsed.hostname.includes("youtube.com")) id = parsed.searchParams.get("v") || parsed.pathname.split("/").filter(Boolean).pop();
+    if (id && /^[\w-]{6,}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+  } catch (_) {}
+  return value;
+}
 
 function App() {
   const [films, setFilms] = useState(FALLBACK_FILMS);
-  const [selected, setSelected] = useState(null);
-  const [playing, setPlaying] = useState(false);
-
-  const [query, setQuery] = useState('');
-  const [watchlist, setWatchlist] = useState([]);
-  const [activePage, setActivePage] = useState('home');
-
+  const [page, setPage] = useState("home");
+  const [query, setQuery] = useState("");
+  const [selectedFilm, setSelectedFilm] = useState(null);
   const [selectedSeries, setSelectedSeries] = useState(null);
   const [selectedEpisode, setSelectedEpisode] = useState(null);
-
   const [user, setUser] = useState(null);
-  const [authMode, setAuthMode] = useState(null);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [authError, setAuthError] = useState('');
-  const [authMessage, setAuthMessage] = useState('');
-  const [authLoading, setAuthLoading] = useState(false);
-
-  const [loadingFilms, setLoadingFilms] = useState(true);
-  const [watchlistLoading, setWatchlistLoading] = useState(false);
-
-  // ==================================================
-  // AUTHENTICATION
-  // ==================================================
+  const [authMode, setAuthMode] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
+  const [watchlist, setWatchlist] = useState([]);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let mounted = true;
-
-    const getUser = async () => {
-      try {
-        const {
-          data: { user: currentUser },
-          error
-        } = await supabase.auth.getUser();
-
-        if (mounted && !error) {
-          setUser(currentUser);
-        }
-      } catch (error) {
-        console.error('Authentication error:', error);
-      }
-    };
-
-    getUser();
-
-    const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (mounted) {
-        setUser(session?.user || null);
-      }
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active) setUser(data?.user || null);
+    }).catch(() => {});
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setUser(session?.user || null);
     });
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
+    return () => { active = false; subscription.unsubscribe(); };
   }, []);
 
-  // ==================================================
-  // LOAD FILMS FROM SUPABASE
-  // ==================================================
-
   useEffect(() => {
-    let mounted = true;
-
-    const loadMovies = async () => {
+    let active = true;
+    async function load() {
       try {
-        const { data, error } = await supabase
-          .from('movies')
-          .select('*')
-          .order('year', { ascending: false });
-
-        if (error) {
-          console.error('Could not load movies:', error.message);
-          return;
-        }
-
-        if (!mounted) return;
-
-        const databaseFilms = (data || []).map((movie) => {
-          const existingFilm = FALLBACK_FILMS.find(
-            (film) =>
-              film.title.trim().toLowerCase() ===
-              String(movie.title || '').trim().toLowerCase()
-          );
-
+        const { data, error } = await supabase.from("movies").select("*").order("year", { ascending: false });
+        if (error) throw error;
+        if (!active || !data?.length) return;
+        const mapped = data.map((movie) => {
+          const fallback = FALLBACK_FILMS.find(f => f.title.toLowerCase() === String(movie.title || "").toLowerCase());
           return {
-            id: existingFilm?.id || String(movie.id),
-            databaseId: movie.id ? String(movie.id) : null,
-
-            title: movie.title || 'Untitled Film',
-            year: movie.year || existingFilm?.year || 2026,
-
-            runtime:
-              movie.duration ||
-              existingFilm?.runtime ||
-              '',
-
-            genre:
-              movie.genre ||
-              existingFilm?.genre ||
-              'Original Cinema',
-
-            country:
-              existingFilm?.country ||
-              'International',
-
-            creator:
-              movie.director ||
-              existingFilm?.creator ||
-              'AI FLIX',
-
-            description:
-              movie.description ||
-              existingFilm?.description ||
-              'An original film from AI FLIX.',
-
-            poster:
-              movie.poster_url?.trim() ||
-              existingFilm?.poster ||
-              '',
-
-            // Database video URL takes priority.
-            videoUrl:
-              movie.video_url?.trim() ||
-              existingFilm?.videoUrl ||
-              ''
+            id: fallback?.id || String(movie.id),
+            databaseId: movie.id,
+            title: movie.title || "Untitled Film",
+            year: movie.year || fallback?.year || 2026,
+            runtime: movie.duration || fallback?.runtime || "",
+            genre: movie.genre || fallback?.genre || "Original Cinema",
+            country: fallback?.country || "International",
+            creator: movie.director || fallback?.creator || "AI FLIX",
+            description: movie.description || fallback?.description || "An original film from AI FLIX.",
+            poster: movie.poster_url || fallback?.poster || "",
+            videoUrl: fallback?.videoUrl || youtubeEmbed(movie.video_url)
           };
         });
-
-        const mergedFilms = [...databaseFilms];
-
-        FALLBACK_FILMS.forEach((fallbackFilm) => {
-          const exists = mergedFilms.some(
-            (film) =>
-              film.title.trim().toLowerCase() ===
-              fallbackFilm.title.trim().toLowerCase()
-          );
-
-          if (!exists) {
-            mergedFilms.push(fallbackFilm);
-          }
+        const combined = [...mapped];
+        FALLBACK_FILMS.forEach(f => {
+          if (!combined.some(m => m.title.toLowerCase() === f.title.toLowerCase())) combined.push(f);
         });
-
-        setFilms(mergedFilms);
+        setFilms(combined);
       } catch (error) {
-        console.error('Unexpected movie loading error:', error);
+        console.warn("Using the built-in film catalogue:", error.message);
       } finally {
-        if (mounted) {
-          setLoadingFilms(false);
-        }
+        if (active) setLoading(false);
       }
-    };
-
-    loadMovies();
-
-    return () => {
-      mounted = false;
-    };
+    }
+    load();
+    return () => { active = false; };
   }, []);
 
-  // ==================================================
-  // LOAD WATCHLIST
-  // ==================================================
-
   useEffect(() => {
-    let mounted = true;
-
-    const loadWatchlist = async () => {
-      if (!user) {
-        setWatchlist([]);
-        return;
-      }
-
-      setWatchlistLoading(true);
-
-      try {
-        const { data, error } = await supabase
-          .from('watchlist')
-          .select('movie_id')
-          .eq('user_id', user.id);
-
-        if (error) {
-          console.error('Could not load My List:', error.message);
-          return;
-        }
-
-        if (mounted) {
-          setWatchlist(
-            (data || []).map((item) => String(item.movie_id))
-          );
-        }
-      } catch (error) {
-        console.error('Watchlist loading error:', error);
-      } finally {
-        if (mounted) {
-          setWatchlistLoading(false);
-        }
-      }
-    };
-
-    loadWatchlist();
-
-    return () => {
-      mounted = false;
-    };
+    let active = true;
+    async function loadList() {
+      if (!user) { setWatchlist([]); return; }
+      const { data, error } = await supabase.from("watchlist").select("movie_id").eq("user_id", user.id);
+      if (!error && active) setWatchlist((data || []).map(row => String(row.movie_id)));
+    }
+    loadList();
+    return () => { active = false; };
   }, [user]);
 
-  // ==================================================
-  // SEARCH
-  // ==================================================
+  useEffect(() => {
+    const close = (event) => { if (event.key === "Escape") { setSelectedFilm(null); setSelectedEpisode(null); setAuthMode(""); } };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
 
+  const hero = films[0] || FALLBACK_FILMS[0];
   const filtered = useMemo(() => {
-    const q = query.toLowerCase().trim();
-
+    const q = query.trim().toLowerCase();
     if (!q) return films;
+    return films.filter(f => [f.title, f.genre, f.country, f.creator].some(v => String(v || "").toLowerCase().includes(q)));
+  }, [films, query]);
 
-    return films.filter((film) =>
-      [
-        film.title,
-        film.genre,
-        film.country,
-        film.creator,
-        film.description
-      ].some((value) =>
-        String(value || '').toLowerCase().includes(q)
-      )
-    );
-  }, [query, films]);
-
-  const heroFilm = films[0] || null;
-
-  // ==================================================
-  // HELPERS
-  // ==================================================
-
-  const clearAuthMessages = () => {
-    setAuthError('');
-    setAuthMessage('');
-  };
-
-  const changePage = (page) => {
-    setActivePage(page);
-    setQuery('');
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  };
-
-  const openAccount = () => {
-    clearAuthMessages();
-    setAuthMode(user ? 'account' : 'login');
-  };
-
-  // Find the actual database ID where one exists.
-  const getDatabaseId = (film) => {
-    return String(film.databaseId || film.id);
-  };
-
-  // Check both IDs so existing saved entries remain visible.
-  const isInWatchlist = (film) => {
-    return (
-      watchlist.includes(String(film.id)) ||
-      (film.databaseId &&
-        watchlist.includes(String(film.databaseId)))
-    );
-  };
-
-  // ==================================================
-  // WATCHLIST
-  // ==================================================
-
-  const toggleWatchlist = async (film) => {
-    if (!user) {
-      clearAuthMessages();
-      setAuthError('Please sign in to use My List.');
-      setAuthMode('login');
-      return;
-    }
-
-    const movieId = getDatabaseId(film);
-    const alreadySaved = isInWatchlist(film);
-
-    try {
-      if (alreadySaved) {
-        const { error } = await supabase
-          .from('watchlist')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('movie_id', movieId);
-
-        if (error) {
-          alert('Could not remove film: ' + error.message);
-          return;
-        }
-
-        setWatchlist((current) =>
-          current.filter(
-            (item) =>
-              item !== movieId &&
-              item !== String(film.id)
-          )
-        );
-      } else {
-        const { error } = await supabase
-          .from('watchlist')
-          .insert({
-            user_id: user.id,
-            movie_id: movieId
-          });
-
-        if (error) {
-          alert('Could not save film: ' + error.message);
-          return;
-        }
-
-        setWatchlist((current) => [
-          ...current,
-          movieId
-        ]);
-      }
-    } catch (error) {
-      alert('Something went wrong: ' + error.message);
+  const navigate = (next) => { setPage(next); setMobileMenu(false); setQuery(""); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const openAuth = (mode = user ? "account" : "login") => { setAuthError(""); setAuthMessage(""); setAuthMode(mode); };
+  const openFilm = (film) => { setSelectedEpisode(null); setSelectedFilm(film); };
+  const toggleList = async (film) => {
+    if (!user) { setAuthError("Please sign in to save films to My List."); setAuthMode("login"); return; }
+    const id = String(film.databaseId || film.id);
+    const saved = watchlist.includes(id);
+    if (saved) {
+      const { error } = await supabase.from("watchlist").delete().eq("user_id", user.id).eq("movie_id", id);
+      if (error) { alert(error.message); return; }
+      setWatchlist(current => current.filter(x => x !== id));
+    } else {
+      const { error } = await supabase.from("watchlist").insert({ user_id: user.id, movie_id: id });
+      if (error) { alert(error.message); return; }
+      setWatchlist(current => [...current, id]);
     }
   };
-
-  // ==================================================
-  // FILM PLAYER
-  // ==================================================
-
-  const openFilm = (film) => {
-    setSelected(film);
-    setPlaying(false);
-  };
-
-  const closeFilm = () => {
-    setSelected(null);
-    setPlaying(false);
-  };
-
-  const playSelectedFilm = () => {
-    setPlaying(true);
-  };
-
-  // ==================================================
-  // SIGN IN
-  // ==================================================
+  const isSaved = film => watchlist.includes(String(film.databaseId || film.id));
 
   const signIn = async () => {
-    clearAuthMessages();
-
-    if (!email.trim() || !password) {
-      setAuthError('Please enter your email and password.');
-      return;
-    }
-
-    setAuthLoading(true);
-
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password
-      });
-
-      if (error) {
-        setAuthError(error.message);
-        return;
-      }
-
-      setAuthMode(null);
-      setEmail('');
-      setPassword('');
-    } catch (error) {
-      setAuthError(error.message);
-    } finally {
-      setAuthLoading(false);
-    }
+    setAuthError(""); setAuthMessage("");
+    if (!email.trim() || !password) return setAuthError("Enter your email and password.");
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) return setAuthError(error.message);
+    setAuthMode(""); setEmail(""); setPassword("");
   };
-
-  // ==================================================
-  // SIGN UP
-  // ==================================================
-
   const signUp = async () => {
-    clearAuthMessages();
-
-    if (!fullName.trim() || !email.trim() || !password) {
-      setAuthError('Please complete all fields.');
-      return;
-    }
-
-    if (password.length < 6) {
-      setAuthError(
-        'Your password must contain at least 6 characters.'
-      );
-      return;
-    }
-
-    setAuthLoading(true);
-
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          data: {
-            full_name: fullName.trim()
-          }
-        }
-      });
-
-      if (error) {
-        setAuthError(error.message);
-        return;
-      }
-
-      if (data.session) {
-        setAuthMode(null);
-        setEmail('');
-        setPassword('');
-        setFullName('');
-      } else {
-        setAuthMessage(
-          'Account created. Please check your email to confirm your account before signing in.'
-        );
-      }
-    } catch (error) {
-      setAuthError(error.message);
-    } finally {
-      setAuthLoading(false);
-    }
+    setAuthError(""); setAuthMessage("");
+    if (!fullName.trim() || !email.trim() || !password) return setAuthError("Complete all fields.");
+    if (password.length < 6) return setAuthError("Password must be at least 6 characters.");
+    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() } } });
+    if (error) return setAuthError(error.message);
+    if (data.session) { setAuthMode(""); setEmail(""); setPassword(""); setFullName(""); }
+    else setAuthMessage("Account created. Check your email to confirm your account.");
   };
-
-  // ==================================================
-  // SIGN OUT
-  // ==================================================
-
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      setAuthError(error.message);
-      return;
-    }
-
-    setAuthMode(null);
-    setActivePage('home');
+    if (error) return setAuthError(error.message);
+    setAuthMode(""); navigate("home");
   };
 
-  // ==================================================
-  // REUSABLE FILM CARD
-  // ==================================================
-
-  const renderFilmCard = (film) => (
-    <article
-      className="card"
-      key={film.id}
-      onClick={() => openFilm(film)}
-      style={{ cursor: 'pointer' }}
-    >
-      {film.poster ? (
-        <img src={film.poster} alt={film.title} loading="lazy" />
-      ) : (
-        <div className="emptyPoster">
-          <Film size={35} />
-        </div>
-      )}
-
-      <div className="cardOverlay">
-        <span>{film.runtime}</span>
-        <span>{film.genre}</span>
+  const FilmCard = ({ film }) => (
+    <article className="film-card" onClick={() => openFilm(film)} tabIndex="0" onKeyDown={e => e.key === "Enter" && openFilm(film)}>
+      <div className="poster-wrap">
+        {film.poster ? <img src={film.poster} alt={film.title} loading="lazy" /> : <div className="poster-fallback"><Film size={34}/><span>AI FLIX ORIGINAL</span></div>}
+        <div className="poster-shade" />
+        <button className="card-play" aria-label={`Play ${film.title}`} onClick={e => { e.stopPropagation(); openFilm(film); }}><Play size={18} fill="currentColor"/></button>
+        <span className="card-duration">{film.runtime}</span>
       </div>
-
-      <div className="cardBody">
-        <h3>{film.title}</h3>
-        <p>{film.country} • {film.year}</p>
-      </div>
+      <div className="film-card-info"><h3>{film.title}</h3><p>{film.year} <span>•</span> {film.genre}</p></div>
     </article>
   );
 
-  // ==================================================
-  // APPLICATION INTERFACE
-  // ==================================================
+  const SeriesCard = ({ series }) => (
+    <article className="series-card" onClick={() => { setSelectedSeries(series); navigate("series-detail"); }}>
+      <img src={series.poster} alt={series.title} loading="lazy"/>
+      <div className="series-card-copy"><span className="eyebrow">AI FLIX ORIGINAL SERIES</span><h3>{series.title}</h3><p>{series.genre} · {series.episodes.length} episodes</p><span className="text-link">Explore series <ChevronRight size={15}/></span></div>
+    </article>
+  );
 
   return (
-    <div className="app">
-
-      {/* NAVIGATION */}
-
-      <header className="nav">
-        <div
-          className="brand"
-          onClick={() => changePage('home')}
-          style={{ cursor: 'pointer' }}
-        >
-          AI<span>FLIX</span>
-        </div>
-
-        <nav>
-          <button onClick={() => changePage('home')}>
-            Home
-          </button>
-
-          <button onClick={() => changePage('browse')}>
-            Movies
-          </button>
-
-          <button onClick={() => changePage('series')}>
-            Series
-          </button>
-
-          <button onClick={() => changePage('mylist')}>
-            My List
-          </button>
-
-          <button onClick={() => changePage('categories')}>
-            Categories
-          </button>
+    <div className="app-shell">
+      <header className="topbar">
+        <button className="mobile-menu-btn icon-button" onClick={() => setMobileMenu(v => !v)} aria-label="Open menu"><Menu/></button>
+        <button className="wordmark" onClick={() => navigate("home")}>AI<span>FLIX</span><i>.</i></button>
+        <nav className={`main-nav ${mobileMenu ? "nav-open" : ""}`}>
+          <button className={page === "home" ? "active" : ""} onClick={() => navigate("home")}><Home size={16}/> Home</button>
+          <button className={page === "browse" ? "active" : ""} onClick={() => navigate("browse")}><Clapperboard size={16}/> Movies</button>
+          <button className={page.startsWith("series") ? "active" : ""} onClick={() => navigate("series")}><Tv size={16}/> Series</button>
+          <button className={page === "mylist" ? "active" : ""} onClick={() => navigate("mylist")}><Bookmark size={16}/> My List</button>
         </nav>
-
-        <div className="navRight">
-          <div className="search">
-            <Search size={18} />
-
-            <input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setActivePage('browse');
-              }}
-              placeholder="Search films..."
-              aria-label="Search films"
-            />
-          </div>
-
-          <button
-            className="iconBtn"
-            onClick={openAccount}
-            aria-label="Your account"
-          >
-            <User size={19} />
-          </button>
+        <div className="top-actions">
+          <label className="search-box"><Search size={17}/><input value={query} onChange={e => { setQuery(e.target.value); setPage("browse"); }} placeholder="Search titles, genres..." /></label>
+          <button className="account-button" onClick={() => openAuth()} aria-label="Account"><User size={18}/><span>{user ? "Account" : "Sign in"}</span></button>
         </div>
       </header>
 
-      {/* MAIN CONTENT */}
-
       <main>
-
-        {/* SERIES DETAIL */}
-
-        {activePage === 'series-detail' && selectedSeries ? (
-          <section className="section">
-
-            <button
-              className="secondary"
-              onClick={() => changePage('series')}
-            >
-              ← Back to Series
-            </button>
-
-            <div style={{ padding: '30px 0', maxWidth: '750px' }}>
-              <div className="eyebrow">
-                AI FLIX ORIGINAL SERIES • {selectedSeries.year}
-              </div>
-
-              <h1 style={{ fontSize: 'clamp(30px, 5vw, 48px)' }}>
-                {selectedSeries.title}
-              </h1>
-
-              <p className="meta">
-                {selectedSeries.genre} • {selectedSeries.language} •{' '}
-                {selectedSeries.episodes.length} Episodes
-              </p>
-
-              <p className="description">
-                {selectedSeries.description}
-              </p>
-
-              <p className="creator">
-                Created by {selectedSeries.creator}
-              </p>
-            </div>
-
-            <div className="sectionHead">
-              <h2>Episodes</h2>
-            </div>
-
-            <div style={{ display: 'grid', gap: '12px' }}>
-              {selectedSeries.episodes.map((episode) => (
-                <article
-                  key={episode.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '15px',
-                    padding: '16px',
-                    background: '#15171e',
-                    border: '1px solid #292b33',
-                    borderRadius: '12px'
-                  }}
-                >
-                  <div
-                    style={{
-                      minWidth: '45px',
-                      height: '45px',
-                      display: 'grid',
-                      placeItems: 'center',
-                      background: '#292b33',
-                      borderRadius: '8px',
-                      fontWeight: 800
-                    }}
-                  >
-                    {String(episode.number).padStart(2, '0')}
-                  </div>
-
-                  <div style={{ flex: 1 }}>
-                    <h3 style={{ margin: '0 0 6px' }}>
-                      {episode.title}
-                    </h3>
-
-                    <p
-                      style={{
-                        margin: 0,
-                        color: '#999',
-                        fontSize: '13px'
-                      }}
-                    >
-                      Episode {episode.number} • {episode.runtime}
-                    </p>
-                  </div>
-
-                  {episode.status === 'available' && episode.videoUrl ? (
-                    <button
-                      className="primary"
-                      onClick={() => setSelectedEpisode(episode)}
-                    >
-                      <Play size={16} fill="currentColor" />
-                      Watch
-                    </button>
-                  ) : (
-                    <span style={{ color: '#aaa', fontSize: '12px' }}>
-                      Coming Soon
-                    </span>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-
-        ) : activePage === 'series' ? (
-
-          /* SERIES CATALOGUE */
-
-          <section className="section">
-            <div className="sectionHead">
-              <h2>AI FLIX Original Series</h2>
-            </div>
-
-            <div className="grid">
-              {FALLBACK_SERIES.map((series) => (
-                <article
-                  className="card"
-                  key={series.id}
-                  onClick={() => {
-                    setSelectedSeries(series);
-                    changePage('series-detail');
-                  }}
-                  style={{ cursor: 'pointer' }}
-                >
-                  {series.poster ? (
-                    <img
-                      src={series.poster}
-                      alt={series.title}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="emptyPoster">
-                      <Film size={35} />
-                    </div>
-                  )}
-
-                  <div className="cardBody">
-                    <h3>{series.title}</h3>
-                    <p>
-                      {series.genre} • {series.episodes.length} Episodes
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-        ) : activePage === 'mylist' ? (
-
-          /* MY LIST */
-
-          <section className="section">
-            <div className="sectionHead">
-              <h2>My List</h2>
-            </div>
-
-            {!user ? (
-              <div className="emptyState">
-                <h2>Sign in to view My List</h2>
-                <p>Sign in to save your favourite original films.</p>
-
-                <button
-                  className="primary"
-                  onClick={() => {
-                    clearAuthMessages();
-                    setAuthMode('login');
-                  }}
-                >
-                  Sign In
-                </button>
-              </div>
-
-            ) : watchlistLoading ? (
-              <div className="emptyState">
-                <p>Loading your list...</p>
-              </div>
-
-            ) : films.filter(isInWatchlist).length === 0 ? (
-              <div className="emptyState">
-                <h2>Your list is empty</h2>
-                <p>Films you save will appear here.</p>
-
-                <button
-                  className="primary"
-                  onClick={() => changePage('browse')}
-                >
-                  Browse Films
-                </button>
-              </div>
-
-            ) : (
-              <div className="grid">
-                {films
-                  .filter(isInWatchlist)
-                  .map(renderFilmCard)}
-              </div>
-            )}
-          </section>
-
-        ) : activePage === 'categories' ? (
-
-          /* CATEGORIES */
-
-          <section className="section">
-            <div className="sectionHead">
-              <h2>Explore Categories</h2>
-            </div>
-
-            <div className="chips">
-              {[...new Set(
-                films.map((film) => film.genre).filter(Boolean)
-              )].map((category) => (
-                <button
-                  key={category}
-                  onClick={() => {
-                    setQuery(category);
-                    setActivePage('browse');
-                  }}
-                >
-                  {category}
-                </button>
-              ))}
-            </div>
-          </section>
-
-        ) : (
-
-          /* HOME AND BROWSE */
-
+        {page === "home" && (
           <>
-            {/* HERO */}
-
-            {activePage === 'home' && heroFilm && (
-              <section
-                className="hero"
-                style={{
-                  backgroundImage:
-                    `linear-gradient(90deg, rgba(5,5,8,.82) 0%, rgba(5,5,8,.48) 48%, rgba(5,5,8,.12) 100%), url("${heroFilm.poster}")`
-                }}
-              >
-                <div className="heroCopy">
-                  <div className="eyebrow">
-                    AI FLIX ORIGINAL • {heroFilm.year}
-                  </div>
-
-                  <h1>{heroFilm.title}</h1>
-
-                  <p className="meta">
-                    {heroFilm.year} • {heroFilm.runtime} • {heroFilm.genre}
-                  </p>
-
-                  <p className="description">
-                    {heroFilm.description}
-                  </p>
-
-                  <div className="actions">
-                    <button
-                      className="primary"
-                      onClick={() => openFilm(heroFilm)}
-                    >
-                      <Play size={18} fill="currentColor" />
-                      View Film
-                    </button>
-
-                    <button
-                      className="secondary"
-                      onClick={() => toggleWatchlist(heroFilm)}
-                    >
-                      {isInWatchlist(heroFilm) ? (
-                        <Check size={18} />
-                      ) : (
-                        <Plus size={18} />
-                      )}
-
-                      {isInWatchlist(heroFilm)
-                        ? 'In My List'
-                        : 'My List'}
-                    </button>
-                  </div>
+            <section className="hero" style={{ "--hero-image": `url("${hero.poster}")` }}>
+              <div className="hero-backdrop"/>
+              <div className="hero-content">
+                <div className="hero-kicker"><span className="live-dot"/> THE HOME OF ORIGINAL CINEMA</div>
+                <div className="eyebrow">FEATURED ORIGINAL · {hero.year}</div>
+                <h1>{hero.title}</h1>
+                <div className="hero-meta"><span>{hero.year}</span><b>•</b><span>{hero.runtime}</span><b>•</b><span>{hero.genre}</span></div>
+                <p>{hero.description}</p>
+                <div className="hero-buttons">
+                  <button className="btn-primary" onClick={() => openFilm(hero)}><Play size={18} fill="currentColor"/> Watch now</button>
+                  <button className="btn-glass" onClick={() => toggleList(hero)}>{isSaved(hero) ? <Check size={18}/> : <Plus size={18}/>} {isSaved(hero) ? "In My List" : "Add to My List"}</button>
                 </div>
-              </section>
-            )}
-
-            {/* FILMS */}
-
-            <section className="section">
-              <div className="sectionHead">
-                <h2>
-                  {query
-                    ? 'Search Results'
-                    : activePage === 'browse'
-                      ? 'Browse Our Films'
-                      : 'AI FLIX Originals'}
-                </h2>
-
-                <ChevronRight size={20} />
+                <div className="hero-credit"><Sparkles size={14}/> An AI FLIX Original · Created by {hero.creator}</div>
               </div>
-
-              {loadingFilms ? (
-                <div className="emptyState">
-                  <p>Loading films...</p>
-                </div>
-              ) : filtered.length === 0 ? (
-                <div className="emptyState">
-                  <h2>No films found</h2>
-                  <p>
-                    Try another search or check back for future releases.
-                  </p>
-
-                  {query && (
-                    <button
-                      className="secondary"
-                      onClick={() => setQuery('')}
-                    >
-                      Clear Search
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div className="grid">
-                  {filtered.map(renderFilmCard)}
-                </div>
-              )}
+              <div className="hero-bottom-fade"/>
+              <div className="hero-index"><span>01</span><i/> ORIGINAL FILM SPOTLIGHT</div>
             </section>
-
-            {/* SERIES ON HOMEPAGE */}
-
-            {!query && activePage === 'home' && (
-              <section className="section">
-                <div className="sectionHead">
-                  <h2>AI FLIX Original Series</h2>
-                  <ChevronRight size={20} />
-                </div>
-
-                {FALLBACK_SERIES.map((series) => (
-                  <article
-                    className="seriesFeatureCard"
-                    key={series.id}
-                    onClick={() => {
-                      setSelectedSeries(series);
-                      changePage('series-detail');
-                    }}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <div className="seriesFeaturePoster">
-                      {series.poster ? (
-                        <img
-                          src={series.poster}
-                          alt={series.title}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="seriesPosterPlaceholder">
-                          <span>AI FLIX ORIGINAL</span>
-                          <h2>THE OTHER WOMAN</h2>
-                          <p>A psychological thriller</p>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="seriesFeatureInfo">
-                      <span className="eyebrow">
-                        AI FLIX ORIGINAL SERIES
-                      </span>
-
-                      <h2>{series.title}</h2>
-                      <p>{series.genre}</p>
-
-                      <p>
-                        {series.episodes.length} Episodes · {series.language}
-                      </p>
-
-                      <button
-                        className="primary"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setSelectedSeries(series);
-                          changePage('series-detail');
-                        }}
-                      >
-                        View Series
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </section>
-            )}
-
-            {/* UPCOMING FILMS */}
-
-            {!query && activePage === 'home' && (
-              <>
-                <section className="section">
-                  <div className="sectionHead">
-                    <h2>More Original Films Coming Soon</h2>
-                  </div>
-
-                  <p
-                    style={{
-                      color: '#aaa',
-                      maxWidth: '650px',
-                      fontSize: '14px',
-                      lineHeight: '1.9'
-                    }}
-                  >
-                    Discover original stories and independent cinema
-                    from AI FLIX. New productions will join our
-                    catalogue as they are completed and released.
-                  </p>
-                </section>
-
-                <section className="section">
-                  <div className="sectionHead">
-                    <h2>Explore AI Cinema</h2>
-                  </div>
-
-                  <div className="chips">
-                    {[...new Set(
-                      films.map((film) => film.genre).filter(Boolean)
-                    )].map((category) => (
-                      <button
-                        key={category}
-                        onClick={() => {
-                          setQuery(category);
-                          setActivePage('browse');
-                        }}
-                      >
-                        {category}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              </>
-            )}
+            <section className="content-section">
+              <SectionHeading title="Featured films" subtitle="Original stories. Independent voices." action="Explore all" onAction={() => navigate("browse")}/>
+              <div className="film-grid">{films.slice(0, 3).map(f => <FilmCard key={f.id} film={f}/>)}</div>
+            </section>
+            <section className="content-section series-section">
+              <SectionHeading title="Original series" subtitle="Stories that keep you watching." action="View series" onAction={() => navigate("series")}/>
+              <div className="series-grid">{FALLBACK_SERIES.map(s => <SeriesCard key={s.id} series={s}/>)}</div>
+            </section>
+            <section className="brand-statement"><span className="eyebrow">A NEW KIND OF SCREEN</span><h2>Your Stories.<br/><em>Your Screen. Your World.</em></h2><p>Discover original films and series made for audiences who want something different.</p><button className="btn-outline" onClick={() => navigate("browse")}>Explore the collection <ChevronRight size={17}/></button></section>
           </>
         )}
+
+        {page === "browse" && <section className="page-section"><PageIntro eyebrow="THE COLLECTION" title={query ? "Search results" : "Explore movies"} subtitle={query ? `Titles matching “${query}”` : "Discover original films and independent cinema."}/>{loading ? <div className="loading-state">Loading the collection…</div> : filtered.length ? <div className="film-grid">{filtered.map(f => <FilmCard key={f.id} film={f}/>)}</div> : <EmptyState title="No films found" text="Try a different title or genre." action={() => setQuery("")} actionText="Clear search"/>}</section>}
+
+        {page === "series" && <section className="page-section"><PageIntro eyebrow="AI FLIX ORIGINALS" title="Original series" subtitle="Distinctive stories, told episode by episode."/><div className="series-grid">{FALLBACK_SERIES.map(s => <SeriesCard key={s.id} series={s}/>)}</div></section>}
+
+        {page === "series-detail" && selectedSeries && <section className="page-section"><button className="back-link" onClick={() => navigate("series")}><ArrowLeft size={16}/> All series</button><div className="series-detail-hero"><img src={selectedSeries.poster} alt={selectedSeries.title}/><div><span className="eyebrow">AI FLIX ORIGINAL SERIES · {selectedSeries.year}</span><h1>{selectedSeries.title}</h1><p className="detail-meta">{selectedSeries.genre} · {selectedSeries.language} · {selectedSeries.episodes.length} episodes</p><p>{selectedSeries.description}</p><span className="creator-line">Created by {selectedSeries.creator}</span></div></div><div className="section-heading"><div><h2>Episodes</h2><p>Choose an episode to start watching.</p></div></div><div className="episode-list">{selectedSeries.episodes.map(ep => <div className="episode-row" key={ep.id}><div className="episode-number">{String(ep.number).padStart(2,"0")}</div><div className="episode-copy"><h3>{ep.title}</h3><p>Episode {ep.number} · {ep.runtime}</p></div>{ep.status === "available" && ep.videoUrl ? <button className="btn-primary small" onClick={() => setSelectedEpisode(ep)}><Play size={15} fill="currentColor"/> Watch</button> : <span className="coming-soon">Coming soon</span>}</div>)}</div></section>}
+
+        {page === "mylist" && <section className="page-section"><PageIntro eyebrow="YOUR COLLECTION" title="My List" subtitle="Keep your favourite films close."/>{!user ? <EmptyState title="Your list starts here" text="Sign in to save films and find them here whenever you return." action={() => openAuth("login")} actionText="Sign in"/> : films.filter(isSaved).length ? <div className="film-grid">{films.filter(isSaved).map(f => <FilmCard key={f.id} film={f}/>)}</div> : <EmptyState title="Nothing saved yet" text="Explore the collection and add films to your list." action={() => navigate("browse")} actionText="Browse films"/>}</section>}
       </main>
 
-      {/* FOOTER */}
+      <footer className="site-footer"><div className="footer-top"><button className="wordmark" onClick={() => navigate("home")}>AI<span>FLIX</span><i>.</i></button><p>Your Stories. Your Screen. Your World.</p><div className="footer-links"><button onClick={() => navigate("browse")}>Movies</button><button onClick={() => navigate("series")}>Series</button><button onClick={() => openAuth()}>Account</button></div></div><div className="footer-bottom"><span>© 2026 AI FLIX. All rights reserved.</span><a href="mailto:support@aiflixmovies.com">support@aiflixmovies.com</a><span>Original films. Independent cinema.</span></div></footer>
 
-      <footer>
-        <div
-          className="brand"
-          onClick={() => changePage('home')}
-          style={{ cursor: 'pointer' }}
-        >
-          AI<span>FLIX</span>
-        </div>
+      {(selectedFilm || selectedEpisode) && <div className="overlay player-overlay" onClick={() => { setSelectedFilm(null); setSelectedEpisode(null); }}><div className="player-dialog" onClick={e => e.stopPropagation()}><button className="modal-close player-close" onClick={() => { setSelectedFilm(null); setSelectedEpisode(null); }} aria-label="Close player"><X/></button><div className="video-frame">{(selectedEpisode?.videoUrl || selectedFilm?.videoUrl) ? <iframe key={selectedEpisode?.id || selectedFilm?.id} src={youtubeEmbed(selectedEpisode?.videoUrl || selectedFilm?.videoUrl)} title={selectedEpisode?.title || selectedFilm?.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/> : <div className="video-unavailable"><Film size={36}/><h3>Playback unavailable</h3><p>This title does not have a video link yet.</p></div>}</div><div className="player-details"><span className="eyebrow">{selectedEpisode ? `THE OTHER WOMAN · EPISODE ${selectedEpisode.number}` : `${selectedFilm?.country || "AI FLIX"} · ${selectedFilm?.year || ""}`}</span><h2>{selectedEpisode?.title || selectedFilm?.title}</h2><p>{selectedEpisode ? "AI FLIX Original Series" : `${selectedFilm?.runtime || ""} · ${selectedFilm?.genre || ""}`}</p>{selectedFilm && <><p className="player-description">{selectedFilm.description}</p><button className="btn-glass" onClick={() => toggleList(selectedFilm)}>{isSaved(selectedFilm) ? <Check size={17}/> : <Plus size={17}/>} {isSaved(selectedFilm) ? "In My List" : "Add to My List"}</button></>}</div></div></div>}
 
-        <p>
-          © 2026 AI FLIX. Original films. Independent cinema.
-        </p>
-
-        <p>
-          Support:{' '}
-          <a href="mailto:support@aiflixmovies.com">
-            support@aiflixmovies.com
-          </a>
-        </p>
-
-        <p>Your Stories. Your Screen. Your World.</p>
-      </footer>
-
-      {/* AUTHENTICATION MODAL */}
-
-      {authMode && (
-        <div
-          className="modal"
-          onClick={() => setAuthMode(null)}
-          style={{ zIndex: 100001 }}
-        >
-          <div
-            className="modalCard authCard"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              className="close"
-              onClick={() => setAuthMode(null)}
-              aria-label="Close"
-            >
-              <X size={20} />
-            </button>
-
-            {/* LOGIN */}
-
-            {authMode === 'login' && (
-              <div className="modalContent">
-                <div className="eyebrow">WELCOME BACK</div>
-                <h2>Sign in to AI FLIX</h2>
-
-                <p>Continue exploring original cinema.</p>
-
-                {authError && (
-                  <p className="authError">{authError}</p>
-                )}
-
-                {authMessage && (
-                  <p className="authMessage">{authMessage}</p>
-                )}
-
-                <input
-                  type="email"
-                  placeholder="Email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-
-                <input
-                  type="password"
-                  placeholder="Password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') signIn();
-                  }}
-                />
-
-                <button
-                  className="primary"
-                  onClick={signIn}
-                  disabled={authLoading}
-                >
-                  {authLoading ? 'Signing In...' : 'Sign In'}
-                </button>
-
-                <button
-                  className="secondary"
-                  onClick={() => {
-                    clearAuthMessages();
-                    setAuthMode('signup');
-                  }}
-                >
-                  Create an Account
-                </button>
-              </div>
-            )}
-
-            {/* SIGN UP */}
-
-            {authMode === 'signup' && (
-              <div className="modalContent">
-                <div className="eyebrow">JOIN AI FLIX</div>
-                <h2>Create Your Account</h2>
-
-                <p>Join us for original cinematic storytelling.</p>
-
-                {authError && (
-                  <p className="authError">{authError}</p>
-                )}
-
-                {authMessage && (
-                  <p className="authMessage">{authMessage}</p>
-                )}
-
-                <input
-                  type="text"
-                  placeholder="Full name"
-                  autoComplete="name"
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
-                />
-
-                <input
-                  type="email"
-                  placeholder="Email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-
-                <input
-                  type="password"
-                  placeholder="Password (at least 6 characters)"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-
-                <button
-                  className="primary"
-                  onClick={signUp}
-                  disabled={authLoading}
-                >
-                  {authLoading ? 'Creating Account...' : 'Create Account'}
-                </button>
-
-                <button
-                  className="secondary"
-                  onClick={() => {
-                    clearAuthMessages();
-                    setAuthMode('login');
-                  }}
-                >
-                  Already have an account? Sign In
-                </button>
-              </div>
-            )}
-
-            {/* ACCOUNT */}
-
-            {authMode === 'account' && user && (
-              <div className="modalContent">
-                <div className="eyebrow">YOUR ACCOUNT</div>
-
-                <h2>
-                  {user.user_metadata?.full_name || 'AI FLIX Member'}
-                </h2>
-
-                <p>{user.email}</p>
-
-                {authError && (
-                  <p className="authError">{authError}</p>
-                )}
-
-                <button className="primary" onClick={signOut}>
-                  Sign Out
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* FILM DETAILS AND PLAYER */}
-
-      {selected && (
-        <div className="modal" onClick={closeFilm}>
-          <div
-            className={`modalCard ${playing ? 'playingCard' : ''}`}
-            onClick={(event) => event.stopPropagation()}
-          >
-            {!playing && selected.poster && (
-              <img src={selected.poster} alt={selected.title} />
-            )}
-
-            {playing && (
-              <div className="videoWrapper">
-                {selected.videoUrl ? (
-                  <iframe
-                    src={selected.videoUrl}
-                    title={selected.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    style={{
-                      width: '100%',
-                      aspectRatio: '16 / 9',
-                      display: 'block',
-                      border: 0,
-                      background: '#000'
-                    }}
-                  />
-                ) : (
-                  <div className="emptyState">
-                    <h3>Film not available</h3>
-                    <p>This film does not have a video URL yet.</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="modalContent">
-              <button
-                className="close"
-                onClick={closeFilm}
-                aria-label="Close film"
-              >
-                <X size={20} />
-              </button>
-
-              <div className="eyebrow">
-                {selected.country} • {selected.year}
-              </div>
-
-              <h2>{selected.title}</h2>
-
-              <p className="meta">
-                {selected.runtime} • {selected.genre}
-              </p>
-
-              <p>{selected.description}</p>
-
-              <p className="creator">
-                <Film size={16} />
-                Created by {selected.creator}
-              </p>
-
-              <div className="actions">
-                <button
-                  className="primary"
-                  onClick={playSelectedFilm}
-                  disabled={!selected.videoUrl}
-                >
-                  <Play size={18} fill="currentColor" />
-                  {playing ? 'Play Again' : 'Play Film'}
-                </button>
-
-                <button
-                  className="secondary"
-                  onClick={() => toggleWatchlist(selected)}
-                >
-                  {isInWatchlist(selected) ? (
-                    <Check size={18} />
-                  ) : (
-                    <Plus size={18} />
-                  )}
-
-                  {isInWatchlist(selected)
-                    ? 'In My List'
-                    : 'My List'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* EPISODE PLAYER */}
-
-      {selectedEpisode && (
-        <div
-          className="modal"
-          onClick={() => setSelectedEpisode(null)}
-        >
-          <div
-            className="modalCard playingCard"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              className="close"
-              onClick={() => setSelectedEpisode(null)}
-              aria-label="Close episode"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="videoWrapper">
-              <iframe
-                src={selectedEpisode.videoUrl}
-                title={selectedEpisode.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                style={{
-                  width: '100%',
-                  aspectRatio: '16 / 9',
-                  display: 'block',
-                  border: 0,
-                  background: '#000'
-                }}
-              />
-            </div>
-
-            <div className="modalContent">
-              <div className="eyebrow">
-                THE OTHER WOMAN • EPISODE {selectedEpisode.number}
-              </div>
-
-              <h2>{selectedEpisode.title}</h2>
-
-              <p>AI FLIX ORIGINAL SERIES</p>
-            </div>
-          </div>
-        </div>
-      )}
-
+      {authMode && <div className="overlay" onClick={() => setAuthMode("")}><div className="auth-dialog" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setAuthMode("")}><X/></button>{authMode === "account" && user ? <><span className="eyebrow">YOUR AI FLIX ACCOUNT</span><h2>{user.user_metadata?.full_name || "Welcome back"}</h2><p className="auth-subtitle">{user.email}</p><button className="btn-primary auth-submit" onClick={signOut}><LogOut size={17}/> Sign out</button></> : <><span className="eyebrow">{authMode === "signup" ? "JOIN THE COMMUNITY" : "WELCOME BACK"}</span><h2>{authMode === "signup" ? "Create your account" : "Sign in to AI FLIX"}</h2><p className="auth-subtitle">Your next favourite story is waiting.</p>{authError && <div className="auth-alert">{authError}</div>}{authMessage && <div className="auth-success">{authMessage}</div>}{authMode === "signup" && <input placeholder="Full name" value={fullName} onChange={e => setFullName(e.target.value)}/>}<input type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)}/><input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === "Enter" && (authMode === "signup" ? signUp() : signIn())}/><button className="btn-primary auth-submit" onClick={authMode === "signup" ? signUp : signIn}>{authMode === "signup" ? "Create account" : "Sign in"}</button><button className="auth-switch" onClick={() => { setAuthError(""); setAuthMessage(""); setAuthMode(authMode === "signup" ? "login" : "signup"); }}>{authMode === "signup" ? "Already a member? Sign in" : "New to AI FLIX? Create an account"}</button></>}</div></div>}
     </div>
   );
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+function SectionHeading({ title, subtitle, action, onAction }) {
+  return <div className="section-heading"><div><h2>{title}</h2><p>{subtitle}</p></div>{action && <button className="section-action" onClick={onAction}>{action}<ChevronRight size={16}/></button>}</div>;
+}
+function PageIntro({ eyebrow, title, subtitle }) {
+  return <div className="page-intro"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{subtitle}</p></div>;
+}
+function EmptyState({ title, text, action, actionText }) {
+  return <div className="empty-state"><div className="empty-icon"><Bookmark size={24}/></div><h2>{title}</h2><p>{text}</p>{action && <button className="btn-primary" onClick={action}>{actionText}</button>}</div>;
+}
+
+createRoot(document.getElementById("root")).render(<App/>);
