@@ -820,56 +820,23 @@ function App() {
           /* HOME AND MOVIE BROWSE PAGES */
 
           <>
-            {/* HOMEPAGE HERO */}
-
+            {/* CINEMATIC HOMEPAGE HERO */}
             {activePage === 'home' && heroFilm && (
-              <section
-                className="hero"
-                style={{
-                  backgroundImage:
-                    `linear-gradient(90deg, rgba(5,5,8,.82) 0%, rgba(5,5,8,.48) 48%, rgba(5,5,8,.12) 100%), url("${heroFilm.poster}")`
-                }}
-              >
+              <section className="hero heroPremium" style={{backgroundImage:`url("${heroFilm.poster}")`}}>
+                <div className="heroShade" />
                 <div className="heroCopy">
-                  <div className="eyebrow">
-                    AI FLIX ORIGINAL • {heroFilm.year}
-                  </div>
-
+                  <div className="heroKicker"><span /> THE HOME OF ORIGINAL STORIES</div>
+                  <div className="eyebrow">FEATURED FILM · {heroFilm.year}</div>
                   <h1>{heroFilm.title}</h1>
-
-                  <p className="meta">
-                    {heroFilm.year} • {heroFilm.runtime} • {heroFilm.genre}
-                  </p>
-
-                  <p className="description">
-                    {heroFilm.description}
-                  </p>
-
+                  <p className="heroMeta">{heroFilm.genre} <span>•</span> {heroFilm.runtime} <span>•</span> {heroFilm.country}</p>
+                  <p className="description">{heroFilm.description}</p>
                   <div className="actions">
-                    <button
-                      className="primary"
-                      onClick={() => openFilm(heroFilm)}
-                    >
-                      <Play size={18} fill="currentColor" />
-                      View Film
-                    </button>
-
-                    <button
-                      className="secondary"
-                      onClick={() => toggleWatchlist(heroFilm.id)}
-                    >
-                      {watchlist.includes(String(heroFilm.id)) ? (
-                        <Check size={18} />
-                      ) : (
-                        <Plus size={18} />
-                      )}
-
-                      {watchlist.includes(String(heroFilm.id))
-                        ? 'In My List'
-                        : 'My List'}
-                    </button>
+                    <button className="primary heroWatch" onClick={()=>openFilm(heroFilm)}><Play size={18} fill="currentColor"/> Watch the film</button>
+                    <button className="secondary heroSave" onClick={()=>toggleWatchlist(heroFilm.id)}>{watchlist.includes(String(heroFilm.id))?<Check size={18}/>:<Plus size={18}/>} {watchlist.includes(String(heroFilm.id))?'Saved to My List':'Add to My List'}</button>
                   </div>
+                  <div className="heroFootnote">AI FLIX ORIGINALS <span>—</span> CINEMA WITHOUT BORDERS</div>
                 </div>
+                <div className="heroIndex"><strong>01</strong><span> / FEATURED</span></div>
               </section>
             )}
 
@@ -1038,7 +1005,29 @@ function App() {
                 </section>
               </>
             )}
-          </>
+          
+            {!query && activePage === 'home' && (
+              <>
+                <section className="editorialIntro">
+                  <div><span className="eyebrow">A DIFFERENT KIND OF STREAMING</span><h2>Stories worth<br/><em>staying for.</em></h2></div>
+                  <p>Discover independent films, bold new voices and original series. Every title has a story. Every story has a place on AI FLIX.</p>
+                </section>
+                <section className="visualDiscover">
+                  <div className="visualDiscoverHead"><div><span className="eyebrow">FIND YOUR NEXT WATCH</span><h2>Explore by mood</h2></div><span className="discoverNote">A world of stories, one screen.</span></div>
+                  <div className="moodGrid">
+                    <button className="moodTile moodDrama" onClick={()=>{setQuery('Drama');setActivePage('browse')}}><span>01 / EMOTION</span><strong>Drama</strong><i>Human stories. Lasting impact.</i></button>
+                    <button className="moodTile moodThriller" onClick={()=>{setQuery('Thriller');setActivePage('browse')}}><span>02 / SUSPENSE</span><strong>Thrillers</strong><i>Expect the unexpected.</i></button>
+                    <button className="moodTile moodSciFi" onClick={()=>{setQuery('Sci-Fi');setActivePage('browse')}}><span>03 / IMAGINATION</span><strong>Sci-Fi</strong><i>Beyond the familiar.</i></button>
+                  </div>
+                </section>
+                <section className="slateSection">
+                  <div className="slateArtwork"><div className="slateOrbit orbitOne"/><div className="slateOrbit orbitTwo"/><div className="slateMonogram">AF<span>+</span></div><span className="slateStamp">THE NEXT CHAPTER</span></div>
+                  <div className="slateCopy"><span className="eyebrow">IN DEVELOPMENT · UPCOMING FEATURE</span><h2>New worlds.<br/><em>New voices.</em></h2><p>AI FLIX is building a home for ambitious original cinema. Follow our upcoming slate as new projects move from development to the screen.</p><button className="secondary" onClick={()=>changePage('series')}>Explore our originals <ChevronRight size={16}/></button></div>
+                </section>
+                <section className="manifestoBand"><span className="eyebrow">YOUR STORIES. YOUR SCREEN. YOUR WORLD.</span><h2>Independent cinema.<br/><em>Unbound.</em></h2><p>Made for curious minds and audiences everywhere.</p></section>
+              </>
+            )}
+</>
         )}
       </main>
 
