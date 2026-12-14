@@ -1321,3 +1321,15 @@ footer a:hover {
     background:linear-gradient(0deg,rgba(5,6,9,.48) 0%,rgba(5,6,9,.08) 58%,rgba(5,6,9,.02) 100%);
   }
 }
+
+
+/* Minimal BALI hero: let the original poster remain the star */
+.baliHero{position:relative;min-height:min(760px,82vh);padding:0;background-position:center center}
+.baliHero .heroShade{background:linear-gradient(0deg,rgba(5,6,9,.42),transparent 24%,transparent 82%,rgba(5,6,9,.04))}
+.baliExploreButton{position:absolute;left:8%;bottom:54px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 19px}
+@media(max-width:700px){
+  .baliHero{min-height:550px;background-position:center center}
+  .baliExploreButton{left:6%;bottom:28px;min-height:40px;padding:0 15px;font-size:11px}
+  .baliHero .heroIndex{right:6%;bottom:30px;font-size:8px}
+  .baliHero .heroIndex strong{font-size:19px}
+}
