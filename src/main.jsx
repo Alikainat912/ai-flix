@@ -14,9 +14,9 @@ import {
 import './styles.css';
 import { supabase } from './supabase';
 
-// --------------------------------------------------
-// FILMS
-// --------------------------------------------------
+// ==================================================
+// AI FLIX — FILM CATALOGUE
+// ==================================================
 
 const FALLBACK_FILMS = [
   {
@@ -63,9 +63,9 @@ const FALLBACK_FILMS = [
   }
 ];
 
-// --------------------------------------------------
-// SERIES
-// --------------------------------------------------
+// ==================================================
+// AI FLIX — ORIGINAL SERIES
+// ==================================================
 
 const FALLBACK_SERIES = [
   {
@@ -125,24 +125,9 @@ const FALLBACK_SERIES = [
   }
 ];
 
-// --------------------------------------------------
-// UPCOMING ORIGINALS
-// --------------------------------------------------
-
-const UPCOMING_ORIGINALS = [
-  {
-    id: 'bali',
-    title: 'BALI',
-    category: 'Upcoming Original Film',
-    description:
-      'An upcoming AI FLIX Original production. More details and exclusive updates coming soon.',
-    status: 'COMING SOON'
-  }
-];
-
-// --------------------------------------------------
-// APP
-// --------------------------------------------------
+// ==================================================
+// MAIN APPLICATION
+// ==================================================
 
 function App() {
   const [films, setFilms] = useState(FALLBACK_FILMS);
@@ -163,25 +148,30 @@ function App() {
   const [fullName, setFullName] = useState('');
   const [authError, setAuthError] = useState('');
   const [authMessage, setAuthMessage] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
 
   const [loadingFilms, setLoadingFilms] = useState(true);
   const [watchlistLoading, setWatchlistLoading] = useState(false);
 
-  // ------------------------------------------------
+  // ==================================================
   // AUTHENTICATION
-  // ------------------------------------------------
+  // ==================================================
 
   useEffect(() => {
     let mounted = true;
 
     const getUser = async () => {
-      const {
-        data: { user: currentUser },
-        error
-      } = await supabase.auth.getUser();
+      try {
+        const {
+          data: { user: currentUser },
+          error
+        } = await supabase.auth.getUser();
 
-      if (mounted && !error) {
-        setUser(currentUser);
+        if (mounted && !error) {
+          setUser(currentUser);
+        }
+      } catch (error) {
+        console.error('Authentication error:', error);
       }
     };
 
@@ -201,9 +191,9 @@ function App() {
     };
   }, []);
 
-  // ------------------------------------------------
+  // ==================================================
   // LOAD FILMS FROM SUPABASE
-  // ------------------------------------------------
+  // ==================================================
 
   useEffect(() => {
     let mounted = true;
@@ -217,7 +207,6 @@ function App() {
 
         if (error) {
           console.error('Could not load movies:', error.message);
-          if (mounted) setFilms(FALLBACK_FILMS);
           return;
         }
 
@@ -227,28 +216,49 @@ function App() {
           const existingFilm = FALLBACK_FILMS.find(
             (film) =>
               film.title.trim().toLowerCase() ===
-              movie.title?.trim().toLowerCase()
+              String(movie.title || '').trim().toLowerCase()
           );
 
           return {
-            id: existingFilm?.id || movie.id,
+            id: existingFilm?.id || String(movie.id),
+            databaseId: movie.id ? String(movie.id) : null,
+
             title: movie.title || 'Untitled Film',
-            year: movie.year || 2026,
-            runtime: movie.duration || existingFilm?.runtime || '',
-            genre: movie.genre || existingFilm?.genre || 'Original Cinema',
-            country: existingFilm?.country || 'International',
-            creator: movie.director || existingFilm?.creator || 'Kainat Ali',
+            year: movie.year || existingFilm?.year || 2026,
+
+            runtime:
+              movie.duration ||
+              existingFilm?.runtime ||
+              '',
+
+            genre:
+              movie.genre ||
+              existingFilm?.genre ||
+              'Original Cinema',
+
+            country:
+              existingFilm?.country ||
+              'International',
+
+            creator:
+              movie.director ||
+              existingFilm?.creator ||
+              'AI FLIX',
+
             description:
               movie.description ||
               existingFilm?.description ||
               'An original film from AI FLIX.',
+
             poster:
               movie.poster_url?.trim() ||
               existingFilm?.poster ||
               '',
+
+            // Database video URL takes priority.
             videoUrl:
+              movie.video_url?.trim() ||
               existingFilm?.videoUrl ||
-              movie.video_url ||
               ''
           };
         });
@@ -270,9 +280,10 @@ function App() {
         setFilms(mergedFilms);
       } catch (error) {
         console.error('Unexpected movie loading error:', error);
-        if (mounted) setFilms(FALLBACK_FILMS);
       } finally {
-        if (mounted) setLoadingFilms(false);
+        if (mounted) {
+          setLoadingFilms(false);
+        }
       }
     };
 
@@ -283,9 +294,9 @@ function App() {
     };
   }, []);
 
-  // ------------------------------------------------
+  // ==================================================
   // LOAD WATCHLIST
-  // ------------------------------------------------
+  // ==================================================
 
   useEffect(() => {
     let mounted = true;
@@ -314,6 +325,8 @@ function App() {
             (data || []).map((item) => String(item.movie_id))
           );
         }
+      } catch (error) {
+        console.error('Watchlist loading error:', error);
       } finally {
         if (mounted) {
           setWatchlistLoading(false);
@@ -328,9 +341,9 @@ function App() {
     };
   }, [user]);
 
-  // ------------------------------------------------
+  // ==================================================
   // SEARCH
-  // ------------------------------------------------
+  // ==================================================
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -338,17 +351,23 @@ function App() {
     if (!q) return films;
 
     return films.filter((film) =>
-      [film.title, film.genre, film.country, film.creator].some(
-        (value) => value && value.toLowerCase().includes(q)
+      [
+        film.title,
+        film.genre,
+        film.country,
+        film.creator,
+        film.description
+      ].some((value) =>
+        String(value || '').toLowerCase().includes(q)
       )
     );
   }, [query, films]);
 
   const heroFilm = films[0] || null;
 
-  // ------------------------------------------------
+  // ==================================================
   // HELPERS
-  // ------------------------------------------------
+  // ==================================================
 
   const clearAuthMessages = () => {
     setAuthError('');
@@ -358,7 +377,11 @@ function App() {
   const changePage = (page) => {
     setActivePage(page);
     setQuery('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
   };
 
   const openAccount = () => {
@@ -366,11 +389,25 @@ function App() {
     setAuthMode(user ? 'account' : 'login');
   };
 
-  // ------------------------------------------------
-  // WATCHLIST
-  // ------------------------------------------------
+  // Find the actual database ID where one exists.
+  const getDatabaseId = (film) => {
+    return String(film.databaseId || film.id);
+  };
 
-  const toggleWatchlist = async (id) => {
+  // Check both IDs so existing saved entries remain visible.
+  const isInWatchlist = (film) => {
+    return (
+      watchlist.includes(String(film.id)) ||
+      (film.databaseId &&
+        watchlist.includes(String(film.databaseId)))
+    );
+  };
+
+  // ==================================================
+  // WATCHLIST
+  // ==================================================
+
+  const toggleWatchlist = async (film) => {
     if (!user) {
       clearAuthMessages();
       setAuthError('Please sign in to use My List.');
@@ -378,44 +415,55 @@ function App() {
       return;
     }
 
-    const movieId = String(id);
-    const alreadySaved = watchlist.includes(movieId);
+    const movieId = getDatabaseId(film);
+    const alreadySaved = isInWatchlist(film);
 
-    if (alreadySaved) {
-      const { error } = await supabase
-        .from('watchlist')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('movie_id', movieId);
+    try {
+      if (alreadySaved) {
+        const { error } = await supabase
+          .from('watchlist')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('movie_id', movieId);
 
-      if (error) {
-        alert('Could not remove film: ' + error.message);
-        return;
+        if (error) {
+          alert('Could not remove film: ' + error.message);
+          return;
+        }
+
+        setWatchlist((current) =>
+          current.filter(
+            (item) =>
+              item !== movieId &&
+              item !== String(film.id)
+          )
+        );
+      } else {
+        const { error } = await supabase
+          .from('watchlist')
+          .insert({
+            user_id: user.id,
+            movie_id: movieId
+          });
+
+        if (error) {
+          alert('Could not save film: ' + error.message);
+          return;
+        }
+
+        setWatchlist((current) => [
+          ...current,
+          movieId
+        ]);
       }
-
-      setWatchlist((current) =>
-        current.filter((item) => item !== movieId)
-      );
-    } else {
-      const { error } = await supabase
-        .from('watchlist')
-        .insert({
-          user_id: user.id,
-          movie_id: movieId
-        });
-
-      if (error) {
-        alert('Could not save film: ' + error.message);
-        return;
-      }
-
-      setWatchlist((current) => [...current, movieId]);
+    } catch (error) {
+      alert('Something went wrong: ' + error.message);
     }
   };
 
-  // ------------------------------------------------
+  // ==================================================
   // FILM PLAYER
-  // ------------------------------------------------
+  // ==================================================
 
   const openFilm = (film) => {
     setSelected(film);
@@ -431,9 +479,9 @@ function App() {
     setPlaying(true);
   };
 
-  // ------------------------------------------------
+  // ==================================================
   // SIGN IN
-  // ------------------------------------------------
+  // ==================================================
 
   const signIn = async () => {
     clearAuthMessages();
@@ -443,24 +491,32 @@ function App() {
       return;
     }
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password
-    });
+    setAuthLoading(true);
 
-    if (error) {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password
+      });
+
+      if (error) {
+        setAuthError(error.message);
+        return;
+      }
+
+      setAuthMode(null);
+      setEmail('');
+      setPassword('');
+    } catch (error) {
       setAuthError(error.message);
-      return;
+    } finally {
+      setAuthLoading(false);
     }
-
-    setAuthMode(null);
-    setEmail('');
-    setPassword('');
   };
 
-  // ------------------------------------------------
+  // ==================================================
   // SIGN UP
-  // ------------------------------------------------
+  // ==================================================
 
   const signUp = async () => {
     clearAuthMessages();
@@ -471,38 +527,50 @@ function App() {
     }
 
     if (password.length < 6) {
-      setAuthError('Your password must contain at least 6 characters.');
-      return;
-    }
-
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: { full_name: fullName.trim() }
-      }
-    });
-
-    if (error) {
-      setAuthError(error.message);
-      return;
-    }
-
-    if (data.session) {
-      setAuthMode(null);
-      setEmail('');
-      setPassword('');
-      setFullName('');
-    } else {
-      setAuthMessage(
-        'Account created. Please check your email to confirm your account before signing in.'
+      setAuthError(
+        'Your password must contain at least 6 characters.'
       );
+      return;
+    }
+
+    setAuthLoading(true);
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            full_name: fullName.trim()
+          }
+        }
+      });
+
+      if (error) {
+        setAuthError(error.message);
+        return;
+      }
+
+      if (data.session) {
+        setAuthMode(null);
+        setEmail('');
+        setPassword('');
+        setFullName('');
+      } else {
+        setAuthMessage(
+          'Account created. Please check your email to confirm your account before signing in.'
+        );
+      }
+    } catch (error) {
+      setAuthError(error.message);
+    } finally {
+      setAuthLoading(false);
     }
   };
 
-  // ------------------------------------------------
+  // ==================================================
   // SIGN OUT
-  // ------------------------------------------------
+  // ==================================================
 
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
@@ -516,9 +584,40 @@ function App() {
     setActivePage('home');
   };
 
-  // ------------------------------------------------
-  // RENDER
-  // ------------------------------------------------
+  // ==================================================
+  // REUSABLE FILM CARD
+  // ==================================================
+
+  const renderFilmCard = (film) => (
+    <article
+      className="card"
+      key={film.id}
+      onClick={() => openFilm(film)}
+      style={{ cursor: 'pointer' }}
+    >
+      {film.poster ? (
+        <img src={film.poster} alt={film.title} loading="lazy" />
+      ) : (
+        <div className="emptyPoster">
+          <Film size={35} />
+        </div>
+      )}
+
+      <div className="cardOverlay">
+        <span>{film.runtime}</span>
+        <span>{film.genre}</span>
+      </div>
+
+      <div className="cardBody">
+        <h3>{film.title}</h3>
+        <p>{film.country} • {film.year}</p>
+      </div>
+    </article>
+  );
+
+  // ==================================================
+  // APPLICATION INTERFACE
+  // ==================================================
 
   return (
     <div className="app">
@@ -535,10 +634,22 @@ function App() {
         </div>
 
         <nav>
-          <button onClick={() => changePage('home')}>Home</button>
-          <button onClick={() => changePage('browse')}>Movies</button>
-          <button onClick={() => changePage('series')}>Series</button>
-          <button onClick={() => changePage('mylist')}>My List</button>
+          <button onClick={() => changePage('home')}>
+            Home
+          </button>
+
+          <button onClick={() => changePage('browse')}>
+            Movies
+          </button>
+
+          <button onClick={() => changePage('series')}>
+            Series
+          </button>
+
+          <button onClick={() => changePage('mylist')}>
+            My List
+          </button>
+
           <button onClick={() => changePage('categories')}>
             Categories
           </button>
@@ -547,6 +658,7 @@ function App() {
         <div className="navRight">
           <div className="search">
             <Search size={18} />
+
             <input
               value={query}
               onChange={(event) => {
@@ -572,10 +684,11 @@ function App() {
 
       <main>
 
-        {/* SERIES DETAIL PAGE */}
+        {/* SERIES DETAIL */}
 
         {activePage === 'series-detail' && selectedSeries ? (
           <section className="section">
+
             <button
               className="secondary"
               onClick={() => changePage('series')}
@@ -643,11 +756,13 @@ function App() {
                       {episode.title}
                     </h3>
 
-                    <p style={{
-                      margin: 0,
-                      color: '#999',
-                      fontSize: '13px'
-                    }}>
+                    <p
+                      style={{
+                        margin: 0,
+                        color: '#999',
+                        fontSize: '13px'
+                      }}
+                    >
                       Episode {episode.number} • {episode.runtime}
                     </p>
                   </div>
@@ -691,11 +806,14 @@ function App() {
                   style={{ cursor: 'pointer' }}
                 >
                   {series.poster ? (
-                    <img src={series.poster} alt={series.title} />
+                    <img
+                      src={series.poster}
+                      alt={series.title}
+                      loading="lazy"
+                    />
                   ) : (
-                    <div className="seriesPosterPlaceholder">
-                      <div className="eyebrow">AI FLIX ORIGINAL</div>
-                      <h2>THE OTHER WOMAN</h2>
+                    <div className="emptyPoster">
+                      <Film size={35} />
                     </div>
                   )}
 
@@ -712,9 +830,9 @@ function App() {
 
         ) : activePage === 'mylist' ? (
 
-          /* MY LIST PAGE */
+          /* MY LIST */
 
-          <section className="section myListPage">
+          <section className="section">
             <div className="sectionHead">
               <h2>My List</h2>
             </div>
@@ -723,6 +841,7 @@ function App() {
               <div className="emptyState">
                 <h2>Sign in to view My List</h2>
                 <p>Sign in to save your favourite original films.</p>
+
                 <button
                   className="primary"
                   onClick={() => {
@@ -733,16 +852,17 @@ function App() {
                   Sign In
                 </button>
               </div>
+
             ) : watchlistLoading ? (
               <div className="emptyState">
                 <p>Loading your list...</p>
               </div>
-            ) : films.filter((film) =>
-                watchlist.includes(String(film.id))
-              ).length === 0 ? (
+
+            ) : films.filter(isInWatchlist).length === 0 ? (
               <div className="emptyState">
                 <h2>Your list is empty</h2>
                 <p>Films you save will appear here.</p>
+
                 <button
                   className="primary"
                   onClick={() => changePage('browse')}
@@ -750,36 +870,19 @@ function App() {
                   Browse Films
                 </button>
               </div>
+
             ) : (
               <div className="grid">
                 {films
-                  .filter((film) =>
-                    watchlist.includes(String(film.id))
-                  )
-                  .map((film) => (
-                    <article
-                      className="card"
-                      key={film.id}
-                      onClick={() => openFilm(film)}
-                    >
-                      <img src={film.poster} alt={film.title} />
-                      <div className="cardOverlay">
-                        <span>{film.runtime}</span>
-                        <span>{film.genre}</span>
-                      </div>
-                      <div className="cardBody">
-                        <h3>{film.title}</h3>
-                        <p>{film.country} • {film.year}</p>
-                      </div>
-                    </article>
-                  ))}
+                  .filter(isInWatchlist)
+                  .map(renderFilmCard)}
               </div>
             )}
           </section>
 
         ) : activePage === 'categories' ? (
 
-          /* CATEGORIES PAGE */
+          /* CATEGORIES */
 
           <section className="section">
             <div className="sectionHead">
@@ -805,10 +908,10 @@ function App() {
 
         ) : (
 
-          /* HOME AND MOVIE BROWSE PAGES */
+          /* HOME AND BROWSE */
 
           <>
-            {/* HOMEPAGE HERO */}
+            {/* HERO */}
 
             {activePage === 'home' && heroFilm && (
               <section
@@ -844,15 +947,15 @@ function App() {
 
                     <button
                       className="secondary"
-                      onClick={() => toggleWatchlist(heroFilm.id)}
+                      onClick={() => toggleWatchlist(heroFilm)}
                     >
-                      {watchlist.includes(String(heroFilm.id)) ? (
+                      {isInWatchlist(heroFilm) ? (
                         <Check size={18} />
                       ) : (
                         <Plus size={18} />
                       )}
 
-                      {watchlist.includes(String(heroFilm.id))
+                      {isInWatchlist(heroFilm)
                         ? 'In My List'
                         : 'My List'}
                     </button>
@@ -861,7 +964,7 @@ function App() {
               </section>
             )}
 
-            {/* FILM CATALOGUE */}
+            {/* FILMS */}
 
             <section className="section">
               <div className="sectionHead">
@@ -870,8 +973,9 @@ function App() {
                     ? 'Search Results'
                     : activePage === 'browse'
                       ? 'Browse Our Films'
-                      : 'AI FLIX Original Films'}
+                      : 'AI FLIX Originals'}
                 </h2>
+
                 <ChevronRight size={20} />
               </div>
 
@@ -885,6 +989,7 @@ function App() {
                   <p>
                     Try another search or check back for future releases.
                   </p>
+
                   {query && (
                     <button
                       className="secondary"
@@ -896,31 +1001,15 @@ function App() {
                 </div>
               ) : (
                 <div className="grid">
-                  {filtered.map((film) => (
-                    <article
-                      className="card"
-                      key={film.id}
-                      onClick={() => openFilm(film)}
-                    >
-                      <img src={film.poster} alt={film.title} />
-                      <div className="cardOverlay">
-                        <span>{film.runtime}</span>
-                        <span>{film.genre}</span>
-                      </div>
-                      <div className="cardBody">
-                        <h3>{film.title}</h3>
-                        <p>{film.country} • {film.year}</p>
-                      </div>
-                    </article>
-                  ))}
+                  {filtered.map(renderFilmCard)}
                 </div>
               )}
             </section>
 
-            {/* ORIGINAL SERIES */}
+            {/* SERIES ON HOMEPAGE */}
 
             {!query && activePage === 'home' && (
-              <section className="section seriesFeatured">
+              <section className="section">
                 <div className="sectionHead">
                   <h2>AI FLIX Original Series</h2>
                   <ChevronRight size={20} />
@@ -937,18 +1026,33 @@ function App() {
                     style={{ cursor: 'pointer' }}
                   >
                     <div className="seriesFeaturePoster">
-                      <img src={series.poster} alt={series.title} />
+                      {series.poster ? (
+                        <img
+                          src={series.poster}
+                          alt={series.title}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="seriesPosterPlaceholder">
+                          <span>AI FLIX ORIGINAL</span>
+                          <h2>THE OTHER WOMAN</h2>
+                          <p>A psychological thriller</p>
+                        </div>
+                      )}
                     </div>
 
                     <div className="seriesFeatureInfo">
                       <span className="eyebrow">
                         AI FLIX ORIGINAL SERIES
                       </span>
+
                       <h2>{series.title}</h2>
                       <p>{series.genre}</p>
+
                       <p>
                         {series.episodes.length} Episodes · {series.language}
                       </p>
+
                       <button
                         className="primary"
                         onClick={(event) => {
@@ -965,139 +1069,32 @@ function App() {
               </section>
             )}
 
-            {/* BRAND INTRODUCTION */}
+            {/* UPCOMING FILMS */}
 
             {!query && activePage === 'home' && (
               <>
                 <section className="section">
-                  <div
+                  <div className="sectionHead">
+                    <h2>More Original Films Coming Soon</h2>
+                  </div>
+
+                  <p
                     style={{
-                      padding: '35px 25px',
-                      background: 'linear-gradient(120deg, #17121c, #09090d)',
-                      border: '1px solid #29232e',
-                      borderRadius: '14px'
+                      color: '#aaa',
+                      maxWidth: '650px',
+                      fontSize: '14px',
+                      lineHeight: '1.9'
                     }}
                   >
-                    <div className="eyebrow">
-                      THE HOME OF ORIGINAL ENTERTAINMENT
-                    </div>
-
-                    <h2 style={{
-                      fontSize: 'clamp(27px, 5vw, 42px)',
-                      margin: '12px 0'
-                    }}>
-                      Stories Worth Watching.
-                    </h2>
-
-                    <p style={{
-                      color: '#bbb',
-                      maxWidth: '620px',
-                      lineHeight: 1.8,
-                      fontSize: '15px'
-                    }}>
-                      Discover original films, exclusive series and
-                      extraordinary stories from AI FLIX.
-                      Original Stories. Global Screens.
-                    </p>
-
-                    <button
-                      className="primary"
-                      onClick={() => changePage('browse')}
-                    >
-                      Explore Films
-                    </button>
-                  </div>
+                    Discover original stories and independent cinema
+                    from AI FLIX. New productions will join our
+                    catalogue as they are completed and released.
+                  </p>
                 </section>
-
-                {/* UPCOMING ORIGINALS */}
 
                 <section className="section">
                   <div className="sectionHead">
-                    <h2>Coming Soon to AI FLIX</h2>
-                  </div>
-
-                  {UPCOMING_ORIGINALS.map((production) => (
-                    <article
-                      key={production.id}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns:
-                          'minmax(0, 1fr) minmax(0, 1.2fr)',
-                        gap: '20px',
-                        padding: '16px',
-                        background: '#15171e',
-                        border: '1px solid #292b33',
-                        borderRadius: '14px',
-                        alignItems: 'center'
-                      }}
-                    >
-                      <div
-                        style={{
-                          aspectRatio: '2 / 3',
-                          background:
-                            'linear-gradient(145deg, #30202b, #09090d)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          borderRadius: '8px',
-                          textAlign: 'center',
-                          padding: '15px'
-                        }}
-                      >
-                        <div>
-                          <div className="eyebrow">
-                            AN AI FLIX ORIGINAL
-                          </div>
-                          <h2 style={{
-                            fontFamily: 'Georgia, serif',
-                            fontSize: 'clamp(30px, 5vw, 48px)',
-                            letterSpacing: '3px'
-                          }}>
-                            {production.title}
-                          </h2>
-                          <p style={{
-                            color: '#bbb',
-                            fontSize: '12px'
-                          }}>
-                            {production.status}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="eyebrow">
-                          {production.category}
-                        </div>
-                        <h2 style={{
-                          fontSize: '26px',
-                          margin: '12px 0'
-                        }}>
-                          {production.title}
-                        </h2>
-                        <p style={{
-                          color: '#aaa',
-                          lineHeight: 1.8
-                        }}>
-                          {production.description}
-                        </p>
-                        <span style={{
-                          color: '#ff2948',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          letterSpacing: '2px'
-                        }}>
-                          {production.status}
-                        </span>
-                      </div>
-                    </article>
-                  ))}
-                </section>
-
-                {/* GENRES */}
-
-                <section className="section">
-                  <div className="sectionHead">
-                    <h2>Explore AI FLIX</h2>
+                    <h2>Explore AI Cinema</h2>
                   </div>
 
                   <div className="chips">
@@ -1133,7 +1130,9 @@ function App() {
           AI<span>FLIX</span>
         </div>
 
-        <p>© 2026 AI FLIX. Original Stories. Global Screens.</p>
+        <p>
+          © 2026 AI FLIX. Original films. Independent cinema.
+        </p>
 
         <p>
           Support:{' '}
@@ -1141,6 +1140,8 @@ function App() {
             support@aiflixmovies.com
           </a>
         </p>
+
+        <p>Your Stories. Your Screen. Your World.</p>
       </footer>
 
       {/* AUTHENTICATION MODAL */}
@@ -1163,15 +1164,19 @@ function App() {
               <X size={20} />
             </button>
 
+            {/* LOGIN */}
+
             {authMode === 'login' && (
               <div className="modalContent">
                 <div className="eyebrow">WELCOME BACK</div>
                 <h2>Sign in to AI FLIX</h2>
+
                 <p>Continue exploring original cinema.</p>
 
                 {authError && (
                   <p className="authError">{authError}</p>
                 )}
+
                 {authMessage && (
                   <p className="authMessage">{authMessage}</p>
                 )}
@@ -1195,8 +1200,12 @@ function App() {
                   }}
                 />
 
-                <button className="primary" onClick={signIn}>
-                  Sign In
+                <button
+                  className="primary"
+                  onClick={signIn}
+                  disabled={authLoading}
+                >
+                  {authLoading ? 'Signing In...' : 'Sign In'}
                 </button>
 
                 <button
@@ -1211,15 +1220,19 @@ function App() {
               </div>
             )}
 
+            {/* SIGN UP */}
+
             {authMode === 'signup' && (
               <div className="modalContent">
                 <div className="eyebrow">JOIN AI FLIX</div>
                 <h2>Create Your Account</h2>
+
                 <p>Join us for original cinematic storytelling.</p>
 
                 {authError && (
                   <p className="authError">{authError}</p>
                 )}
+
                 {authMessage && (
                   <p className="authMessage">{authMessage}</p>
                 )}
@@ -1248,8 +1261,12 @@ function App() {
                   onChange={(event) => setPassword(event.target.value)}
                 />
 
-                <button className="primary" onClick={signUp}>
-                  Create Account
+                <button
+                  className="primary"
+                  onClick={signUp}
+                  disabled={authLoading}
+                >
+                  {authLoading ? 'Creating Account...' : 'Create Account'}
                 </button>
 
                 <button
@@ -1264,12 +1281,16 @@ function App() {
               </div>
             )}
 
+            {/* ACCOUNT */}
+
             {authMode === 'account' && user && (
               <div className="modalContent">
                 <div className="eyebrow">YOUR ACCOUNT</div>
+
                 <h2>
                   {user.user_metadata?.full_name || 'AI FLIX Member'}
                 </h2>
+
                 <p>{user.email}</p>
 
                 {authError && (
@@ -1293,7 +1314,11 @@ function App() {
             className={`modalCard ${playing ? 'playingCard' : ''}`}
             onClick={(event) => event.stopPropagation()}
           >
-            {playing ? (
+            {!playing && selected.poster && (
+              <img src={selected.poster} alt={selected.title} />
+            )}
+
+            {playing && (
               <div className="videoWrapper">
                 {selected.videoUrl ? (
                   <iframe
@@ -1312,12 +1337,10 @@ function App() {
                 ) : (
                   <div className="emptyState">
                     <h3>Film not available</h3>
-                    <p>This film does not have a video file yet.</p>
+                    <p>This film does not have a video URL yet.</p>
                   </div>
                 )}
               </div>
-            ) : (
-              <img src={selected.poster} alt={selected.title} />
             )}
 
             <div className="modalContent">
@@ -1342,26 +1365,31 @@ function App() {
               <p>{selected.description}</p>
 
               <p className="creator">
-                <Film size={16} /> Created by {selected.creator}
+                <Film size={16} />
+                Created by {selected.creator}
               </p>
 
               <div className="actions">
-                <button className="primary" onClick={playSelectedFilm}>
+                <button
+                  className="primary"
+                  onClick={playSelectedFilm}
+                  disabled={!selected.videoUrl}
+                >
                   <Play size={18} fill="currentColor" />
-                  {playing ? 'Playing' : 'Play Film'}
+                  {playing ? 'Play Again' : 'Play Film'}
                 </button>
 
                 <button
                   className="secondary"
-                  onClick={() => toggleWatchlist(selected.id)}
+                  onClick={() => toggleWatchlist(selected)}
                 >
-                  {watchlist.includes(String(selected.id)) ? (
+                  {isInWatchlist(selected) ? (
                     <Check size={18} />
                   ) : (
                     <Plus size={18} />
                   )}
 
-                  {watchlist.includes(String(selected.id))
+                  {isInWatchlist(selected)
                     ? 'In My List'
                     : 'My List'}
                 </button>
@@ -1410,7 +1438,9 @@ function App() {
               <div className="eyebrow">
                 THE OTHER WOMAN • EPISODE {selectedEpisode.number}
               </div>
+
               <h2>{selectedEpisode.title}</h2>
+
               <p>AI FLIX ORIGINAL SERIES</p>
             </div>
           </div>
