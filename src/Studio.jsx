@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import * as tus from 'tus-js-client';
 import { supabase } from './supabase';
 
-export default function Studio() {
+export default function Studio({ onPublished }) {
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState('');
   const [year, setYear] = useState(String(new Date().getFullYear()));
@@ -36,6 +36,7 @@ export default function Studio() {
       setMessage('Upload complete. Publishing film…');
       const { data, error } = await supabase.functions.invoke('publish-stream-video', { body: { videoUid: init.videoUid, title: title.trim(), description: description.trim(), year: releaseYear, genre: genre.trim(), posterUrl: posterUrl.trim() } });
       if (error || !data?.video) throw new Error(data?.error || error?.message || 'Uploaded, but publishing failed.');
+      if (onPublished) onPublished(data.video);
       setMessage('Published successfully. Your film is now in the AI FLIX catalogue.');
       setFile(null); setTitle(''); setDescription(''); setPosterUrl(''); setProgress(100);
     } catch (error) { setMessage(error.message || 'Upload failed. Please try again.'); }
