@@ -1,3 +1,4 @@
+// Deployment workflow trigger: non-interactive confirmation enabled.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 import { importPKCS8, SignJWT } from "https://deno.land/x/jose@v5.9.6/index.ts";
 
