@@ -58,12 +58,32 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/aiflix-upload-key.jks
           cat > /tmp/configure-signing.py <<'PY'
           from pathlib import Path
+
           p = Path("android/app/build.gradle")
           if not p.exists():
               raise SystemExit("Expected android/app/build.gradle was not generated")
           s = p.read_text()
-          signing = """
-              signingConfigs {
+
+          def block_bounds(source, opening):
+              brace = source.find("{", opening)
+              if brace < 0:
+                  raise SystemExit("Could not find opening brace")
+              depth = 0
+              for i in range(brace, len(source)):
+                  if source[i] == "{":
+                      depth += 1
+                  elif source[i] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return brace, i
+              raise SystemExit("Unclosed Gradle block")
+
+          if "signingConfigs {" not in s:
+              marker = "    buildTypes {"
+              pos = s.find(marker)
+              if pos < 0:
+                  raise SystemExit("Could not find buildTypes block")
+              signing = """    signingConfigs {
                   release {
                       storeFile file("aiflix-upload-key.jks")
                       storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
@@ -71,22 +91,21 @@ jobs:
                       keyPassword System.getenv("ANDROID_KEY_PASSWORD")
                   }
               }
+
           """
-          if "signingConfigs {" not in s:
-              marker = "    buildTypes {"
-              if marker not in s:
-                  raise SystemExit("Could not find buildTypes block in app/build.gradle")
-              s = s.replace(marker, signing + "\n" + marker, 1)
-          release_marker = "        release {"
-          if release_marker not in s:
-              raise SystemExit("Could not find release build type in app/build.gradle")
-          start = s.index(release_marker)
-          end = s.find("\n        }", start)
-          if end == -1:
-              raise SystemExit("Could not locate end of release build type")
-          block = s[start:end]
-          if "signingConfig signingConfigs.release" not in block:
-              s = s[:end] + "\n            signingConfig signingConfigs.release" + s[end:]
+              s = s[:pos] + signing + s[pos:]
+
+          build_types = s.find("    buildTypes {")
+          if build_types < 0:
+              raise SystemExit("Could not find buildTypes block")
+          _, build_types_end = block_bounds(s, build_types)
+          release = s.find("        release {", build_types, build_types_end)
+          if release < 0:
+              raise SystemExit("Could not find release build type inside buildTypes")
+          _, release_end = block_bounds(s, release)
+          release_block = s[release:release_end]
+          if "signingConfig signingConfigs.release" not in release_block:
+              s = s[:release_end] + "\n            signingConfig signingConfigs.release\n        " + s[release_end:]
           p.write_text(s)
           PY
           python /tmp/configure-signing.py
