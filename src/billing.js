@@ -3,7 +3,10 @@ import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 
 const PRODUCT_ID = 'aiflix_premium';
 
-// Capgo returns PURCHASED on current Android plugin versions; older builds may return 1.\nfunction isCompletedPurchase(purchaseState) {\n  return purchaseState === 'PURCHASED' || purchaseState === '1' || purchaseState === 1;\n}
+// Capgo returns PURCHASED on current Android plugin versions; older builds may return 1.
+function isCompletedPurchase(purchaseState) {
+  return purchaseState === 'PURCHASED' || purchaseState === '1' || purchaseState === 1;
+}
 
 async function assertAndroidBilling() {
   if (Capacitor.getPlatform() !== 'android') {
