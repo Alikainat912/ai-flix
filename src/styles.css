@@ -94,14 +94,21 @@ img {
 
 .brand {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 27px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -1.5px;
   color: #fff;
 }
 
-.brand span {
-  color: var(--red);
+.brand .brandAI {
+  color: #f20b24;
+}
+
+.brand .brandFlix {
+  color: #fff;
 }
 
 .nav nav {
