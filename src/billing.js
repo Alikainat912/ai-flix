@@ -32,7 +32,8 @@ export async function purchaseAndVerifyPlan({ supabase, userId, basePlanId }) {
   const selectedOffer = (products || []).find(
     (product) =>
       product.planIdentifier === PRODUCT_ID &&
-      product.identifier === basePlanId
+      product.identifier === basePlanId &&
+      product.offerToken
   );
   if (!selectedOffer) {
     throw new Error('This AI FLIX subscription plan is not currently available in Google Play. Check that the product and base plan are activated in Play Console.');
