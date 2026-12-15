@@ -12,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import './styles.css';
+import Studio from './Studio';
 import { supabase } from './supabase';
 import {
   purchaseAndVerifyPlan,
@@ -679,6 +680,7 @@ function App() {
           <button onClick={() => changePage('categories')}>
             Categories
           </button>
+          {user && <button onClick={() => changePage('studio')}>Studio</button>}
         </nav>
 
         <div className="navRight">
@@ -711,7 +713,9 @@ function App() {
 
         {/* SERIES DETAIL PAGE */}
 
-        {activePage === 'series-detail' && selectedSeries ? (
+        {activePage === 'studio' ? (
+          <Studio />
+        ) : activePage === 'series-detail' && selectedSeries ? (
           <section className="section">
             <button
               className="secondary"
