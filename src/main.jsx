@@ -313,9 +313,9 @@ function App() {
       }));
       setFilms((current) => [...streamFilms, ...current.filter((film) => !film.streamUid)]);
     };
-    loadStreamCatalogue();
+    if (!loadingFilms) loadStreamCatalogue();
     return () => { mounted = false; };
-  }, []);
+  }, [loadingFilms]);
 
   // ------------------------------------------------
   // LOAD WATCHLIST
@@ -762,7 +762,7 @@ function App() {
         {/* SERIES DETAIL PAGE */}
 
         {activePage === 'studio' ? (
-          <Studio />
+          <Studio onPublished={(video) => setFilms((current) => [{ id: 'stream-' + video.id, title: video.title, year: video.year, runtime: video.duration || '', genre: video.genre || 'Original Cinema', country: 'AI FLIX', creator: 'AI FLIX', description: video.description || '', poster: video.poster_url || '', videoUrl: '', streamUid: video.cloudflare_uid }, ...current.filter((film) => film.streamUid !== video.cloudflare_uid)])} />
         ) : activePage === 'series-detail' && selectedSeries ? (
           <section className="section">
             <button
