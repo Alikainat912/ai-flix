@@ -21,6 +21,7 @@ export default function Studio({ onPublished }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(readPending);
+  const [existingUid, setExistingUid] = useState('');
 
   const publish = async (item) => {
     setBusy(true);
@@ -92,6 +93,17 @@ export default function Studio({ onPublished }) {
     <h1 style={{ fontSize: 'clamp(30px, 5vw, 46px)', marginTop: 0 }}>Video Studio</h1>
     <p className="description">Upload your own films directly from your phone. Large files use resumable upload with automatic retry.</p>
     <div style={{ display: 'grid', gap: 14, background: '#14161d', border: '1px solid var(--border)', borderRadius: 12, padding: 20 }}>
+      <div style={{ display: 'grid', gap: 10, padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
+        <strong style={{ color: '#fff', fontSize: 14 }}>Import existing Cloudflare video</strong>
+        <p style={{ margin: 0, color: '#aaa', fontSize: 12, lineHeight: 1.5 }}>Use this for a video already uploaded and marked Ready in Cloudflare. It will not upload the file again.</p>
+        <input value={existingUid} onChange={e => setExistingUid(e.target.value.trim())} placeholder="Cloudflare Video ID (UID)" disabled={busy} />
+        <button className="primary" onClick={() => {
+          if (!existingUid.trim() || !title.trim()) { setMessage('Enter the Cloudflare Video ID and film title first.'); return; }
+          const releaseYear = Number(year);
+          if (!Number.isInteger(releaseYear) || releaseYear < 1888 || releaseYear > 2200) { setMessage('Enter a valid release year.'); return; }
+          publish({ videoUid: existingUid.trim(), title: title.trim(), description: description.trim(), year: releaseYear, genre: genre.trim(), posterUrl: posterUrl.trim() });
+        }} disabled={busy || !existingUid.trim() || !title.trim()}>Import and publish existing video</button>
+      </div>
       {pending && <div style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
         <p style={{ margin: '0 0 10px', color: '#ddd', fontSize: 13 }}>An uploaded video is waiting to be published. Retrying will not upload it again.</p>
         <button className="primary" onClick={retryPublish} disabled={busy}>{busy ? 'Checking…' : 'Retry publishing existing upload'}</button>
