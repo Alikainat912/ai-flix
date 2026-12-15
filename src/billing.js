@@ -22,7 +22,21 @@ async function verifyWithServer(supabase, purchaseToken) {
   const { data, error } = await supabase.functions.invoke('verify-play-purchase', {
     body: { purchaseToken, productId: PRODUCT_ID },
   });
-  if (error) throw new Error(error.message || 'Could not verify your Google Play purchase.');
+  if (error) {
+    // Supabase wraps non-2xx function responses in FunctionsHttpError.
+    // Read the function's JSON response so the app can show the actual reason.
+    let detail = error.message || 'Could not verify your Google Play purchase.';
+    try {
+      const response = error.context;
+      if (response && typeof response.clone === 'function') {
+        const body = await response.clone().json();
+        if (body?.error) detail = body.error;
+      }
+    } catch {
+      // Keep the original error if the response body is unavailable.
+    }
+    throw new Error(detail);
+  }
   if (!data?.verified) throw new Error(data?.error || 'Google Play did not confirm this subscription.');
   return data;
 }
