@@ -3,7 +3,7 @@ name: Build AI FLIX Android test APK and App Bundle
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, billing-integration]
     paths:
       - 'src/**'
       - 'public/**'
