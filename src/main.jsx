@@ -173,9 +173,14 @@ function App() {
 
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (mounted) {
         setUser(session?.user || null);
+        if (event === 'PASSWORD_RECOVERY') {
+          setAuthError('');
+          setAuthMessage('');
+          setAuthMode('reset');
+        }
       }
     });
 
@@ -440,6 +445,43 @@ function App() {
     setAuthMode(null);
     setEmail('');
     setPassword('');
+  };
+
+  // ------------------------------------------------
+  // PASSWORD RECOVERY
+  // ------------------------------------------------
+
+  const requestPasswordReset = async () => {
+    clearAuthMessages();
+    if (!email.trim()) {
+      setAuthError('Enter your account email address first.');
+      return;
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      { redirectTo: window.location.origin }
+    );
+    if (error) {
+      setAuthError(error.message);
+      return;
+    }
+    setAuthMessage('If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.');
+  };
+
+  const updatePassword = async () => {
+    clearAuthMessages();
+    if (password.length < 6) {
+      setAuthError('Your new password must contain at least 6 characters.');
+      return;
+    }
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+      setAuthError(error.message);
+      return;
+    }
+    setPassword('');
+    setAuthMessage('Your password has been updated. You can now sign in.');
+    setAuthMode('login');
   };
 
   // ------------------------------------------------
@@ -1099,6 +1141,17 @@ function App() {
                 </button>
 
                 <button
+                  type="button"
+                  onClick={() => {
+                    clearAuthMessages();
+                    setAuthMode('forgot');
+                  }}
+                  style={{ background: 'transparent', border: 0, color: '#f1f1f1', textDecoration: 'underline', cursor: 'pointer', padding: '10px 0', alignSelf: 'center' }}
+                >
+                  Forgot Password?
+                </button>
+
+                <button
                   className="secondary"
                   onClick={() => {
                     clearAuthMessages();
@@ -1107,6 +1160,30 @@ function App() {
                 >
                   Create an Account
                 </button>
+              </div>
+            )}
+
+            {authMode === 'forgot' && (
+              <div className="modalContent">
+                <div className="eyebrow">ACCOUNT RECOVERY</div>
+                <h2>Reset Your Password</h2>
+                <p>Enter the email address linked to your AI FLIX account. We'll send you a secure reset link.</p>
+                {authError && <p className="authError">{authError}</p>}
+                {authMessage && <p className="authMessage">{authMessage}</p>}
+                <input type="email" placeholder="Email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+                <button className="primary" onClick={requestPasswordReset}>Send Reset Link</button>
+                <button className="secondary" onClick={() => { clearAuthMessages(); setAuthMode('login'); }}>Back to Sign In</button>
+              </div>
+            )}
+
+            {authMode === 'reset' && (
+              <div className="modalContent">
+                <div className="eyebrow">SECURE ACCOUNT RECOVERY</div>
+                <h2>Choose a New Password</h2>
+                <p>Enter a new password for your AI FLIX account.</p>
+                {authError && <p className="authError">{authError}</p>}
+                <input type="password" placeholder="New password (at least 6 characters)" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+                <button className="primary" onClick={updatePassword}>Update Password</button>
               </div>
             )}
 
