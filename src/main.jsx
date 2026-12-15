@@ -424,8 +424,34 @@ function App() {
     setPlaying(false);
   };
 
-  const playSelectedFilm = () => {
+  const playSelectedFilm = async () => {
+    if (!user) {
+      setAuthError('Please sign in to watch premium films.');
+      setAuthMode('login');
+      return;
+    }
+    const activeSubscription = await refreshSubscription();
+    if (!activeSubscription) {
+      setBillingMessage('A verified AI FLIX Premium subscription is required to watch this film.');
+      setAuthMode('account');
+      return;
+    }
     setPlaying(true);
+  };
+
+  const watchEpisode = async (episode) => {
+    if (!user) {
+      setAuthError('Please sign in to watch premium episodes.');
+      setAuthMode('login');
+      return;
+    }
+    const activeSubscription = await refreshSubscription();
+    if (!activeSubscription) {
+      setBillingMessage('A verified AI FLIX Premium subscription is required to watch episodes.');
+      setAuthMode('account');
+      return;
+    }
+    setSelectedEpisode(episode);
   };
 
   // ------------------------------------------------
@@ -558,7 +584,7 @@ function App() {
   const refreshSubscription = async () => {
     if (!user) {
       setSubscription(null);
-      return;
+      return null;
     }
     const { data, error } = await supabase
       .from('play_subscriptions')
@@ -574,6 +600,7 @@ function App() {
       return;
     }
     setSubscription(data || null);
+    return data || null;
   };
 
   useEffect(() => {
@@ -767,7 +794,7 @@ function App() {
                   {episode.status === 'available' && episode.videoUrl ? (
                     <button
                       className="primary"
-                      onClick={() => setSelectedEpisode(episode)}
+                      onClick={() => watchEpisode(episode)}
                     >
                       <Play size={16} fill="currentColor" />
                       Watch
