@@ -1243,21 +1243,40 @@ function App() {
 
             {authMode === 'account' && user && (
               <div className="modalContent">
-                <div className="eyebrow">YOUR ACCOUNT</div>
+                <div className="eyebrow">AI FLIX • MEMBER PROFILE</div>
+                <h2>{user.user_metadata?.full_name || 'AI Flix Member'}</h2>
+                <p style={{ color: '#aaa', marginTop: '-4px' }}>{user.email}</p>
 
-                <h2>
-                  {user.user_metadata?.full_name || 'AI Flix Member'}
-                </h2>
+                <div style={{ display: 'grid', gap: '12px', margin: '12px 0 20px' }}>
+                  <div style={{ background: '#17191f', border: '1px solid #30323a', borderRadius: '12px', padding: '16px' }}>
+                    <div className="eyebrow">PROFILE DETAILS</div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', paddingTop: '10px' }}>
+                      <span style={{ color: '#aaa' }}>Account status</span>
+                      <strong style={{ color: user.email_confirmed_at ? '#8ee0ad' : '#f2c879' }}>
+                        {user.email_confirmed_at ? 'Email verified' : 'Email not verified'}
+                      </strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', paddingTop: '12px' }}>
+                      <span style={{ color: '#aaa' }}>Member since</span>
+                      <strong>{user.created_at ? new Date(user.created_at).toLocaleDateString() : '—'}</strong>
+                    </div>
+                  </div>
 
-                <p>{user.email}</p>
+                  <div style={{ background: 'linear-gradient(135deg, #211b20, #17191f)', border: '1px solid #49333a', borderRadius: '12px', padding: '16px' }}>
+                    <div className="eyebrow">YOUR MEMBERSHIP</div>
+                    <h3 style={{ margin: '8px 0 6px' }}>No active subscription</h3>
+                    <p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.6, margin: 0 }}>
+                      Your AI FLIX account is ready. Subscription plans and billing will appear here once membership payments are connected.
+                    </p>
+                  </div>
+                </div>
 
-                {authError && (
-                  <p className="authError">{authError}</p>
-                )}
+                {authError && <p className="authError">{authError}</p>}
 
-                <button className="primary" onClick={signOut}>
-                  Sign Out
+                <button className="secondary" onClick={() => { clearAuthMessages(); setAuthMode('forgot'); }}>
+                  Change Password
                 </button>
+                <button className="primary" onClick={signOut}>Sign Out</button>
               </div>
             )}
           </div>
