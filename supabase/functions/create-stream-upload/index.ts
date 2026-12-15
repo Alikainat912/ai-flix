@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
     const expiry = new Date(Date.now() + 60 * 60 * 1000).toISOString();
     const metadata = [
       `name ${base64(fileName)}`,
-      `maxDurationSeconds ${base64(String(maxDurationSeconds))}`,
+      `maxdurationseconds ${base64(String(maxDurationSeconds))}`,
       `expiry ${base64(expiry)}`,
       "requiresignedurls",
     ].join(",");
