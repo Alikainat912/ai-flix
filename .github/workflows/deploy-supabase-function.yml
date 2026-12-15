@@ -25,4 +25,4 @@ jobs:
             echo "Missing GitHub Actions secret: SUPABASE_ACCESS_TOKEN"
             exit 1
           fi
-          supabase functions deploy verify-play-purchase --project-ref wugdmnouiomxtltxmuen
+          supabase functions deploy verify-play-purchase --project-ref wugdmnouiomxtltxmuen --yes
