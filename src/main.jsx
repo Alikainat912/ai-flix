@@ -37,7 +37,6 @@ const FALLBACK_FILMS = [
       'A historical thriller exploring a pivotal night through AI-assisted cinema.',
     poster:
       'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/683501478_1786619703436515.jpg',
-    videoUrl: 'https://www.youtube.com/embed/oh3EBozQ19M'
   },
   {
     id: 'nothing-left-to-lose',
@@ -246,9 +245,7 @@ function App() {
               existingFilm?.poster ||
               '',
             videoUrl:
-              existingFilm?.videoUrl ||
-              movie.video_url ||
-              ''
+              existingFilm?.id === 'night-flag' ? '' : (existingFilm?.videoUrl || movie.video_url || '')
           };
         });
 
@@ -311,7 +308,15 @@ function App() {
         videoUrl: '',
         streamUid: video.cloudflare_uid
       }));
-      setFilms((current) => [...streamFilms, ...current.filter((film) => !film.streamUid)]);
+      setFilms((current) => [
+        ...streamFilms,
+        ...current.filter((film) =>
+          !film.streamUid &&
+          !streamFilms.some((streamFilm) =>
+            streamFilm.title.trim().toLowerCase() === film.title.trim().toLowerCase()
+          )
+        )
+      ]);
     };
     if (!loadingFilms) loadStreamCatalogue();
     return () => { mounted = false; };
@@ -762,7 +767,13 @@ function App() {
         {/* SERIES DETAIL PAGE */}
 
         {activePage === 'studio' ? (
-          <Studio onPublished={(video) => setFilms((current) => [{ id: 'stream-' + video.id, title: video.title, year: video.year, runtime: video.duration || '', genre: video.genre || 'Original Cinema', country: 'AI FLIX', creator: 'AI FLIX', description: video.description || '', poster: video.poster_url || '', videoUrl: '', streamUid: video.cloudflare_uid }, ...current.filter((film) => film.streamUid !== video.cloudflare_uid)])} />
+          <Studio onPublished={(video) => setFilms((current) => [
+              { id: 'stream-' + video.id, title: video.title, year: video.year, runtime: video.duration || '', genre: video.genre || 'Original Cinema', country: 'AI FLIX', creator: 'AI FLIX', description: video.description || '', poster: video.poster_url || '', videoUrl: '', streamUid: video.cloudflare_uid },
+              ...current.filter((film) =>
+                film.streamUid !== video.cloudflare_uid &&
+                film.title.trim().toLowerCase() !== video.title.trim().toLowerCase()
+              )
+            ])} />
         ) : activePage === 'series-detail' && selectedSeries ? (
           <section className="section">
             <button
