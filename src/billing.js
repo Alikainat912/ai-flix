@@ -3,6 +3,8 @@ import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 
 const PRODUCT_ID = 'aiflix_premium';
 
+// Capgo returns PURCHASED on current Android plugin versions; older builds may return 1.\nfunction isCompletedPurchase(purchaseState) {\n  return purchaseState === 'PURCHASED' || purchaseState === '1' || purchaseState === 1;\n}
+
 async function assertAndroidBilling() {
   if (Capacitor.getPlatform() !== 'android') {
     throw new Error('AI FLIX subscriptions are available in the Android app through Google Play.');
@@ -54,7 +56,7 @@ export async function purchaseAndVerifyPlan({ supabase, userId, basePlanId }) {
     appAccountToken: userId,
   });
 
-  if (transaction.purchaseState !== '1' || !transaction.purchaseToken) {
+  if (!isCompletedPurchase(transaction.purchaseState) || !transaction.purchaseToken) {
     throw new Error('Google Play has not completed this payment. If you chose a pending payment method, wait for confirmation before trying again.');
   }
 
@@ -75,7 +77,7 @@ export async function restoreAndVerifyPurchases({ supabase, userId }) {
   const matchingPurchases = (purchases || []).filter(
     (purchase) =>
       purchase.productIdentifier === PRODUCT_ID &&
-      purchase.purchaseState === '1' &&
+      isCompletedPurchase(purchase.purchaseState) &&
       purchase.purchaseToken
   );
 
