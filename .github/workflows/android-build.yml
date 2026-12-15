@@ -7,6 +7,7 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
+      - 'assets/**'
       - 'index.html'
       - 'package.json'
       - 'capacitor.config.ts'
@@ -44,10 +45,10 @@ jobs:
       - name: Generate AI FLIX app icon and launch screen assets
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick
+          sudo apt-get install -y imagemagick librsvg2-bin
           mkdir -p assets
-          convert -background none assets/icon.svg -resize 1024x1024 assets/icon.png
-          convert -background black assets/splash.svg -resize 2732x2732^ -gravity center -extent 2732x2732 assets/splash.png
+          rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon.png
+          rsvg-convert -w 2732 -h 2732 assets/splash.svg -o assets/splash.png
           npx --yes @capacitor/assets generate --android
       - name: Sync app assets and native billing plugin
         run: npx cap sync android
