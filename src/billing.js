@@ -35,7 +35,15 @@ export async function purchaseAndVerifyPlan({ supabase, userId, basePlanId }) {
       product.identifier === basePlanId
   );
   if (!selectedOffer) {
-    throw new Error('This AI FLIX subscription plan is not currently available in Google Play. Check that the product and base plan are activated in Play Console.');
+    const returnedPlans = (products || []).map((product) =>
+      `${product.planIdentifier || 'unknown product'} / ${product.identifier || 'unknown base plan'}`
+    );
+    const detail = returnedPlans.length
+      ? ` Google Play returned: ${returnedPlans.join('; ')}.`
+      : ' Google Play returned no subscription products for aiflix_premium.';
+    throw new Error(
+      `AI FLIX could not match the selected base plan (${basePlanId}).${detail} Confirm the app is installed from the Google Play testing track and the subscription is active.`
+    );
   }
 
   const transaction = await NativePurchases.purchaseProduct({
