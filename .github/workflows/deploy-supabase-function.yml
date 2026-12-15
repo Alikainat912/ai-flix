@@ -7,6 +7,8 @@ on:
     paths:
       - 'supabase/functions/verify-play-purchase/**'
       - 'supabase/functions/create-stream-upload/**'
+      - 'supabase/functions/publish-stream-video/**'
+      - 'supabase/functions/create-stream-playback/**'
       - '.github/workflows/deploy-supabase-function.yml'
 
 jobs:
@@ -35,3 +37,11 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: supabase functions deploy create-stream-upload --project-ref wugdmnouiomxtltxmuen --yes
+      - name: Deploy Stream video publisher
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy publish-stream-video --project-ref wugdmnouiomxtltxmuen --yes
+      - name: Deploy Premium playback token function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy create-stream-playback --project-ref wugdmnouiomxtltxmuen --yes
