@@ -107,8 +107,13 @@ Deno.serve(async (req) => {
     if (!matchingItem || !allowedStates.includes(purchase.subscriptionState)) {
       return json({ error: "This subscription is not currently active." }, 402);
     }
-    if (accountId !== user.id) {
-      return json({ error: "This purchase is not linked to the signed-in AI FLIX account." }, 403);
+    // Purchases made before account linking was added may not contain an
+    // obfuscatedExternalAccountId. Google Play's verified purchase token is
+    // still authoritative, so allow the signed-in user to claim that legacy
+    // purchase when Google provides no account ID. If Google does provide an
+    // ID, it must match the signed-in user.
+    if (accountId && accountId !== user.id) {
+      return json({ error: "This purchase is linked to a different AI FLIX account." }, 403);
     }
 
     const expiryTime = matchingItem.expiryTime;
