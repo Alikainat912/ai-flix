@@ -29,13 +29,19 @@ export async function purchaseAndVerifyPlan({ supabase, userId, basePlanId }) {
     productIdentifiers: [PRODUCT_ID],
     productType: PURCHASE_TYPE.SUBS,
   });
-  if (!products?.some((product) => product.identifier === PRODUCT_ID || product.productIdentifier === PRODUCT_ID)) {
-    throw new Error('AI FLIX Premium is not currently available in Google Play. Check that the subscription is activated in Play Console.');
+  const selectedOffer = (products || []).find(
+    (product) =>
+      product.planIdentifier === PRODUCT_ID &&
+      product.identifier === basePlanId
+  );
+  if (!selectedOffer) {
+    throw new Error('This AI FLIX subscription plan is not currently available in Google Play. Check that the product and base plan are activated in Play Console.');
   }
 
   const transaction = await NativePurchases.purchaseProduct({
     productIdentifier: PRODUCT_ID,
     planIdentifier: basePlanId,
+    offerToken: selectedOffer.offerToken || undefined,
     productType: PURCHASE_TYPE.SUBS,
     appAccountToken: userId,
   });
