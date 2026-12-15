@@ -668,7 +668,7 @@ function App() {
           onClick={() => changePage('home')}
           style={{ cursor: 'pointer' }}
         >
-          AI<span>FLIX</span>
+          <span className="brandAI">AI</span><span className="brandFlix">FLIX</span>
         </div>
 
         <nav>
