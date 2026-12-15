@@ -65,7 +65,7 @@ jobs:
           s = p.read_text()
 
           import re
-          s, version_count = re.subn(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>3', s, count=1)
+          s, version_count = re.subn(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>4', s, count=1)
           if version_count != 1:
               raise SystemExit("Could not find Android versionCode to update to 3")
 
