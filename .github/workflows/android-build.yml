@@ -64,6 +64,11 @@ jobs:
               raise SystemExit("Expected android/app/build.gradle was not generated")
           s = p.read_text()
 
+          import re
+          s, version_count = re.subn(r'(?m)^(\\s*versionCode\\s+)\\d+', r'\\g<1>2', s, count=1)
+          if version_count != 1:
+              raise SystemExit("Could not find Android versionCode to update to 2")
+
           def block_bounds(source, opening):
               brace = source.find("{", opening)
               if brace < 0:
