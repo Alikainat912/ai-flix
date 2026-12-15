@@ -1,9 +1,9 @@
-name: Build AI FLIX Android test APK
+name: Build AI FLIX Android test APK and App Bundle
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, billing-integration]
     paths:
       - 'src/**'
       - 'public/**'
@@ -18,46 +18,42 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 24
-
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-37 build-tools;37.0.0'
           accept-android-sdk-licenses: true
-
       - name: Install web dependencies
         run: npm install
-
       - name: Build website assets
         env:
           VITE_SUPABASE_URL: https://wugdmnouiomxtltxmuen.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_jGBBHRGOtFonekRUAuUPQQ_5ND9pS5E
         run: npm run build
-
       - name: Generate Android project
         run: npx cap add android
-
-      - name: Sync app assets
+      - name: Sync app assets and native billing plugin
         run: npx cap sync android
-
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
-
-      - name: Upload test APK
+      - name: Build release App Bundle
+        working-directory: android
+        run: ./gradlew bundleRelease
+      - name: Upload Android builds
         uses: actions/upload-artifact@v4
         with:
-          name: ai-flix-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ai-flix-android-builds
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error

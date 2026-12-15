@@ -13,6 +13,11 @@ import {
 } from 'lucide-react';
 import './styles.css';
 import { supabase } from './supabase';
+import {
+  purchaseAndVerifyPlan,
+  restoreAndVerifyPurchases,
+  openGooglePlaySubscriptionManagement
+} from './billing';
 
 // --------------------------------------------------
 // FILMS
@@ -150,6 +155,9 @@ function App() {
 
   const [loadingFilms, setLoadingFilms] = useState(true);
   const [watchlistLoading, setWatchlistLoading] = useState(false);
+  const [subscription, setSubscription] = useState(null);
+  const [billingLoading, setBillingLoading] = useState(false);
+  const [billingMessage, setBillingMessage] = useState('');
 
   // ------------------------------------------------
   // AUTHENTICATION
@@ -543,6 +551,82 @@ function App() {
   };
 
   // ------------------------------------------------
+  // --------------------------------------------------
+  // GOOGLE PLAY SUBSCRIPTIONS
+  // --------------------------------------------------
+
+  const refreshSubscription = async () => {
+    if (!user) {
+      setSubscription(null);
+      return;
+    }
+    const { data, error } = await supabase
+      .from('play_subscriptions')
+      .select('product_id, base_plan_id, status, expiry_time')
+      .eq('user_id', user.id)
+      .in('status', ['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD'])
+      .gt('expiry_time', new Date().toISOString())
+      .order('expiry_time', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) {
+      console.error('Could not load subscription:', error.message);
+      return;
+    }
+    setSubscription(data || null);
+  };
+
+  useEffect(() => {
+    refreshSubscription();
+  }, [user]);
+
+  const buySubscription = async (basePlanId) => {
+    if (!user) {
+      setAuthError('Please sign in before subscribing.');
+      setAuthMode('login');
+      return;
+    }
+    setBillingLoading(true);
+    setBillingMessage('');
+    try {
+      await purchaseAndVerifyPlan({ supabase, userId: user.id, basePlanId });
+      await refreshSubscription();
+      setBillingMessage('Your AI FLIX Premium subscription is verified and active.');
+    } catch (error) {
+      console.error('Google Play purchase failed:', error);
+      setBillingMessage(error.message || 'We could not complete your subscription. Please try again.');
+    } finally {
+      setBillingLoading(false);
+    }
+  };
+
+  const restoreSubscription = async () => {
+    if (!user) return;
+    setBillingLoading(true);
+    setBillingMessage('');
+    try {
+      await restoreAndVerifyPurchases({ supabase, userId: user.id });
+      await refreshSubscription();
+      setBillingMessage('Your Google Play purchase has been restored and verified.');
+    } catch (error) {
+      setBillingMessage(error.message || 'No restorable AI FLIX subscription was found.');
+    } finally {
+      setBillingLoading(false);
+    }
+  };
+
+  const manageSubscription = async () => {
+    setBillingLoading(true);
+    setBillingMessage('');
+    try {
+      await openGooglePlaySubscriptionManagement();
+    } catch (error) {
+      setBillingMessage(error.message || 'Could not open Google Play subscription management.');
+    } finally {
+      setBillingLoading(false);
+    }
+  };
+
   // RENDER
   // ------------------------------------------------
 
@@ -1264,10 +1348,27 @@ function App() {
 
                   <div style={{ background: 'linear-gradient(135deg, #211b20, #17191f)', border: '1px solid #49333a', borderRadius: '12px', padding: '16px' }}>
                     <div className="eyebrow">YOUR MEMBERSHIP</div>
-                    <h3 style={{ margin: '8px 0 6px' }}>No active subscription</h3>
-                    <p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.6, margin: 0 }}>
-                      Your AI FLIX account is ready. Subscription plans and billing will appear here once membership payments are connected.
-                    </p>
+                    {subscription ? (
+                      <>
+                        <h3 style={{ margin: '8px 0 6px', color: '#8ee0ad' }}>AI FLIX Premium active</h3>
+                        <p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.6, margin: '0 0 12px' }}>
+                          {subscription.base_plan_id === 'premium-annual' ? 'Annual plan' : 'Monthly plan'} · Access until {new Date(subscription.expiry_time).toLocaleDateString()}.
+                        </p>
+                        <button className="secondary" onClick={manageSubscription} disabled={billingLoading}>Manage subscription in Google Play</button>
+                      </>
+                    ) : (
+                      <>
+                        <h3 style={{ margin: '8px 0 6px' }}>Choose AI FLIX Premium</h3>
+                        <p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.6, margin: '0 0 12px' }}>
+                          Unlock the premium film and series catalogue. Google Play will show the final price and billing terms before you confirm.
+                        </p>
+                        <button className="primary" onClick={() => buySubscription('premium-monthly')} disabled={billingLoading}>Monthly · PKR 1,400</button>
+                        <button className="secondary" onClick={() => buySubscription('premium-annual')} disabled={billingLoading}>Annual · PKR 12,000</button>
+                      </>
+                    )}
+                    <button className="secondary" onClick={restoreSubscription} disabled={billingLoading}>Restore Google Play purchase</button>
+                    {billingLoading && <p style={{ color: '#aaa', fontSize: '13px' }}>Connecting to Google Play…</p>}
+                    {billingMessage && <p role="status" style={{ color: '#ddd', fontSize: '13px', lineHeight: 1.5 }}>{billingMessage}</p>}
                   </div>
                 </div>
 
