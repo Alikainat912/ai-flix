@@ -27,3 +27,9 @@ create policy "Users can read their own Play subscriptions"
 
 create index if not exists play_subscriptions_user_expiry_idx
   on public.play_subscriptions (user_id, expiry_time desc);
+
+-- Do not expose raw Google purchase tokens to app clients.
+revoke all on table public.play_subscriptions from anon, authenticated;
+grant select (
+  id, user_id, product_id, base_plan_id, status, expiry_time, updated_at, created_at
+) on public.play_subscriptions to authenticated;
