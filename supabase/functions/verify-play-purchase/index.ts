@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
 
     if (saveError) {
       console.error("Could not save verified subscription:", saveError.message);
-      return json({ error: "The purchase was verified but could not be saved. Please contact support." }, 500);
+      return json({ error: `Google Play verified the purchase, but the database save failed (${saveError.code || "DB_ERROR"}): ${saveError.message}` }, 500);
     }
 
     return json({
