@@ -138,6 +138,7 @@ function App() {
   const [films, setFilms] = useState(FALLBACK_FILMS);
   const [selected, setSelected] = useState(null);
   const [playing, setPlaying] = useState(false);
+  const [streamPlaybackUrl, setStreamPlaybackUrl] = useState('');
 
   const [query, setQuery] = useState('');
   const [watchlist, setWatchlist] = useState([]);
@@ -282,6 +283,41 @@ function App() {
   }, []);
 
   // ------------------------------------------------
+  // LOAD PRIVATE CLOUDFLARE STREAM CATALOGUE
+  // ------------------------------------------------
+  useEffect(() => {
+    let mounted = true;
+    const loadStreamCatalogue = async () => {
+      const { data, error } = await supabase
+        .from('stream_videos')
+        .select('id,title,description,year,duration,genre,poster_url,cloudflare_uid,status,created_at')
+        .eq('status', 'ready')
+        .order('created_at', { ascending: false });
+      if (error) {
+        console.warn('Stream catalogue unavailable:', error.message);
+        return;
+      }
+      if (!mounted || !data?.length) return;
+      const streamFilms = data.map((video) => ({
+        id: 'stream-' + video.id,
+        title: video.title,
+        year: video.year,
+        runtime: video.duration || '',
+        genre: video.genre || 'Original Cinema',
+        country: 'AI FLIX',
+        creator: 'AI FLIX',
+        description: video.description || 'An original film from AI FLIX.',
+        poster: video.poster_url || '',
+        videoUrl: '',
+        streamUid: video.cloudflare_uid
+      }));
+      setFilms((current) => [...streamFilms, ...current.filter((film) => !film.streamUid)]);
+    };
+    loadStreamCatalogue();
+    return () => { mounted = false; };
+  }, []);
+
+  // ------------------------------------------------
   // LOAD WATCHLIST
   // ------------------------------------------------
 
@@ -418,11 +454,13 @@ function App() {
   const openFilm = (film) => {
     setSelected(film);
     setPlaying(false);
+    setStreamPlaybackUrl('');
   };
 
   const closeFilm = () => {
     setSelected(null);
     setPlaying(false);
+    setStreamPlaybackUrl('');
   };
 
   const playSelectedFilm = async () => {
@@ -436,6 +474,16 @@ function App() {
       setBillingMessage('A verified AI FLIX Premium subscription is required to watch this film.');
       setAuthMode('account');
       return;
+    }
+    if (selected?.streamUid) {
+      const { data, error } = await supabase.functions.invoke('create-stream-playback', {
+        body: { videoUid: selected.streamUid }
+      });
+      if (error || !data?.token) {
+        setBillingMessage(data?.error || error?.message || 'Could not start secure playback.');
+        return;
+      }
+      setStreamPlaybackUrl('https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/' + data.token + '/iframe');
     }
     setPlaying(true);
   };
@@ -1425,9 +1473,9 @@ function App() {
           >
             {playing ? (
               <div className="videoWrapper">
-                {selected.videoUrl ? (
+                {(selected.streamUid ? streamPlaybackUrl : selected.videoUrl) ? (
                   <iframe
-                    src={selected.videoUrl}
+                    src={selected.streamUid ? streamPlaybackUrl : selected.videoUrl}
                     title={selected.title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
