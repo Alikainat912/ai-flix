@@ -1345,3 +1345,13 @@ footer a:hover {
   .baliHero .heroIndex{right:6%;bottom:30px;font-size:8px}
   .baliHero .heroIndex strong{font-size:19px}
 }
+
+
+/* BALI poster card in the homepage film row */
+.baliPosterCard{position:relative;aspect-ratio:2/3;overflow:hidden;background:#08090d;border:1px solid rgba(255,255,255,.14)}
+.baliPosterCard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center}
+.baliPosterShade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,4,7,.88),rgba(4,4,7,.12) 58%,rgba(4,4,7,.18))}
+.baliPosterCopy{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:18px 14px 20px;text-align:center;color:#fff}
+.baliPosterCopy .eyebrow{font-size:9px;letter-spacing:2px}
+.baliPosterCopy h2{margin:7px 0 5px;font-family:Georgia,serif;font-size:clamp(25px,4vw,36px);letter-spacing:.14em;color:#f0cf85}
+.baliPosterCopy p{margin:0;color:#fff;font-size:10px;font-weight:800;letter-spacing:2px}
