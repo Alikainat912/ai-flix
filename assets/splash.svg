@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732"><rect width="2732" height="2732" fill="#000"/><g transform="translate(520 920) scale(3.3)"><path d="M82 275 170 100h60l91 175h-68l-15-31h-76l-15 31zm101-82h34l-17-35z" fill="#f20b24"/><path d="M338 100h61v175h-61z" fill="#f20b24"/><path d="M82 319h67v30h-35v18h31v28h-31v43H82zm88 0h37v100h52v29h-89zm99 0h37v129h-37zm57 0h44l28 39 28-39h44l-50 63 54 66h-46l-30-42-30 42h-45l54-66z" fill="#fff"/><path d="M72 294c74-117 276-180 376-85 27 26 27 64 2 96" fill="none" stroke="#f20b24" stroke-width="9" stroke-linecap="round"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732">
+<defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#aeb6c2"/><stop offset="1" stop-color="#59616c"/></linearGradient><linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff4a50"/><stop offset=".5" stop-color="#e50920"/><stop offset="1" stop-color="#850012"/></linearGradient></defs>
+<rect width="2732" height="2732" fill="#030305"/>
+<g transform="translate(366 920) scale(3.9)">
+<path d="M83 277C48 226 75 142 153 96c92-55 218-39 287 30" fill="none" stroke="url(#silver)" stroke-width="15" stroke-linecap="round"/>
+<g fill="#090a0d" stroke="#bfc5ce" stroke-width="3"><rect x="83" y="207" width="27" height="13" rx="3" transform="rotate(-53 96 213)"/><rect x="104" y="171" width="27" height="13" rx="3" transform="rotate(-43 117 177)"/><rect x="137" y="140" width="27" height="13" rx="3" transform="rotate(-32 150 146)"/><rect x="177" y="119" width="27" height="13" rx="3" transform="rotate(-19 190 125)"/><rect x="222" y="107" width="27" height="13" rx="3" transform="rotate(-7 235 113)"/><rect x="270" y="107" width="27" height="13" rx="3" transform="rotate(7 283 113)"/></g>
+<path d="M80 280C156 214 354 190 432 263" fill="none" stroke="#e50920" stroke-width="8"/>
+<text x="256" y="286" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="116" font-weight="900" letter-spacing="-8" fill="url(#silver)">AI</text>
+<text x="256" y="391" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="105" font-weight="900" letter-spacing="-5" fill="url(#red)">FLIX</text>
+<path d="M408 320l43 27-43 27z" fill="#fff"/>
+<path d="M64 429Q256 476 448 429" fill="none" stroke="#e50920" stroke-width="7" stroke-linecap="round"/>
+</g></svg>
