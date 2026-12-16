@@ -149,6 +149,7 @@ function App() {
   const [episodePlaybackUrl, setEpisodePlaybackUrl] = useState('');
 
   const [user, setUser] = useState(null);
+  const isAdmin = user?.email?.trim().toLowerCase() === 'alikainat912@gmail.com';
   const [authMode, setAuthMode] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -765,7 +766,7 @@ function App() {
           <button onClick={() => changePage('categories')}>
             Categories
           </button>
-          {user && <button onClick={() => changePage('studio')}>Studio</button>}
+          {isAdmin && <button onClick={() => changePage('studio')}>Studio</button>}
         </nav>
 
         <div className="navRight">
@@ -798,7 +799,7 @@ function App() {
 
         {/* SERIES DETAIL PAGE */}
 
-        {activePage === 'studio' ? (
+        {activePage === 'studio' && isAdmin ? (
           <Studio onPublished={(video) => setFilms((current) => [
               { id: 'stream-' + video.id, title: video.title, year: video.year, runtime: video.duration || '', genre: video.genre || 'Original Cinema', country: 'AI FLIX', creator: 'AI FLIX', description: video.description || '', poster: video.poster_url || '', videoUrl: '', streamUid: video.cloudflare_uid },
               ...current.filter((film) =>
