@@ -47,8 +47,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick librsvg2-bin
           mkdir -p assets
-          rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon.png
-          rsvg-convert -w 2732 -h 2732 assets/splash.svg -o assets/splash.png
+          # Use the exact approved AI FLIX PNG already used inside the app.
+          cp assets/file_00000000062081f493845d3774c6e8f9.png assets/icon.png
+          magick assets/icon.png -resize 1200x1200 -background black -gravity center -extent 2732x2732 assets/splash.png
           npx --yes @capacitor/assets generate --android
       - name: Sync app assets and native billing plugin
         run: npx cap sync android
