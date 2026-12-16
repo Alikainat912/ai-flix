@@ -339,9 +339,11 @@ function App() {
         )
       ]);
     };
-    if (!loadingFilms) loadStreamCatalogue();
+    // Load Cloudflare episodes immediately, in parallel with the movie catalogue.
+    // Do not wait for the movie loader before resolving episode availability.
+    loadStreamCatalogue();
     return () => { mounted = false; };
-  }, [loadingFilms]);
+  }, []);
 
   // ------------------------------------------------
   // LOAD WATCHLIST
