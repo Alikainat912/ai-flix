@@ -1149,7 +1149,7 @@ function App() {
                   <ChevronRight size={20} />
                 </div>
 
-                {FALLBACK_SERIES.map((series) => (
+                {seriesList.map((series) => (
                   <article
                     className="seriesFeatureCard"
                     key={series.id}
