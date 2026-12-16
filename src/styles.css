@@ -103,12 +103,17 @@ img {
   color: #fff;
 }
 
-.brand .brandAI {
-  color: #f20b24;
+.brand .brandLogo {
+  display: block;
+  width: 142px;
+  height: 42px;
+  object-fit: contain;
+  object-position: left center;
 }
 
-.brand .brandFlix {
-  color: #fff;
+footer .brand .brandLogo {
+  width: 120px;
+  height: 36px;
 }
 
 .nav nav {
