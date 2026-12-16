@@ -1136,6 +1136,28 @@ function App() {
                       </div>
                     </article>
                   ))}
+
+                  {!query && activePage === 'home' && (
+                    <article
+                      className="card"
+                      style={{
+                        aspectRatio: '2 / 3',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        textAlign: 'center',
+                        padding: '18px',
+                        boxSizing: 'border-box',
+                        background: 'linear-gradient(145deg, #29202b, #09090d)',
+                        border: '1px solid rgba(255,255,255,0.14)'
+                      }}
+                    >
+                      <span className="eyebrow">AI FLIX ORIGINAL</span>
+                      <h2 style={{ fontFamily: 'Georgia, serif', letterSpacing: '0.12em' }}>BALI</h2>
+                      <p style={{ color: '#e0b45a', fontWeight: 700, letterSpacing: '0.16em' }}>COMING SOON</p>
+                    </article>
+                  )}
                 </div>
               )}
             </section>
