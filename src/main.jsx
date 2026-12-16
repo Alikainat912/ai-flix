@@ -90,7 +90,7 @@ const FALLBACK_SERIES = [
         number: 1,
         title: 'The First Message',
         runtime: '5 min',
-        videoUrl: 'https://www.youtube.com/embed/gnG1yl_y6wk',
+        videoUrl: '',
         status: 'available'
       },
 {
@@ -98,7 +98,7 @@ const FALLBACK_SERIES = [
   number: 2,
   title: 'Someone Knows',
   runtime: '5 min',
-  videoUrl: 'https://www.youtube.com/embed/_jK9XKsgwWw',
+  videoUrl: '',
   status: 'available'
 },
       {
@@ -144,7 +144,9 @@ function App() {
   const [activePage, setActivePage] = useState('home');
 
   const [selectedSeries, setSelectedSeries] = useState(null);
+  const [seriesList, setSeriesList] = useState(FALLBACK_SERIES);
   const [selectedEpisode, setSelectedEpisode] = useState(null);
+  const [episodePlaybackUrl, setEpisodePlaybackUrl] = useState('');
 
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState(null);
@@ -295,25 +297,43 @@ function App() {
         return;
       }
       if (!mounted || !data?.length) return;
-      const streamFilms = data.map((video) => ({
-        id: 'stream-' + video.id,
-        title: video.title,
-        year: video.year,
-        runtime: video.duration || '',
-        genre: video.genre || 'Original Cinema',
-        country: 'AI FLIX',
-        creator: 'AI FLIX',
-        description: video.description || 'An original film from AI FLIX.',
-        poster: video.poster_url || '',
-        videoUrl: '',
-        streamUid: video.cloudflare_uid
-      }));
+      const normalizedTitle = (value) => (value || '').trim().toLowerCase();
+      const matchedEpisodeTitles = new Set(
+        FALLBACK_SERIES.flatMap((series) => series.episodes.map((episode) => normalizedTitle(episode.title)))
+      );
+      const streamFilms = data
+        .filter((video) => !matchedEpisodeTitles.has(normalizedTitle(video.title)))
+        .map((video) => ({
+          id: 'stream-' + video.id,
+          title: video.title,
+          year: video.year,
+          runtime: video.duration || '',
+          genre: video.genre || 'Original Cinema',
+          country: 'AI FLIX',
+          creator: 'AI FLIX',
+          description: video.description || 'An original film from AI FLIX.',
+          poster: video.poster_url || '',
+          videoUrl: '',
+          streamUid: video.cloudflare_uid
+        }));
+      setSeriesList((current) => current.map((series) => ({
+        ...series,
+        episodes: series.episodes.map((episode) => {
+          const streamEpisode = data.find((video) =>
+            normalizedTitle(video.title) === normalizedTitle(episode.title)
+          );
+          return streamEpisode
+            ? { ...episode, streamUid: streamEpisode.cloudflare_uid, status: 'available', videoUrl: '' }
+            : { ...episode, streamUid: '', videoUrl: '' };
+        })
+      })));
       setFilms((current) => [
         ...streamFilms,
         ...current.filter((film) =>
           !film.streamUid &&
+          !matchedEpisodeTitles.has(normalizedTitle(film.title)) &&
           !streamFilms.some((streamFilm) =>
-            streamFilm.title.trim().toLowerCase() === film.title.trim().toLowerCase()
+            normalizedTitle(streamFilm.title) === normalizedTitle(film.title)
           )
         )
       ]);
@@ -505,6 +525,18 @@ function App() {
       setAuthMode('account');
       return;
     }
+    if (!episode.streamUid) {
+      setBillingMessage('This episode is not yet published on Cloudflare Stream.');
+      return;
+    }
+    const { data, error } = await supabase.functions.invoke('create-stream-playback', {
+      body: { videoUid: episode.streamUid }
+    });
+    if (error || !data?.token) {
+      setBillingMessage(data?.error || error?.message || 'Could not start secure episode playback.');
+      return;
+    }
+    setEpisodePlaybackUrl('https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/' + data.token + '/iframe');
     setSelectedEpisode(episode);
   };
 
@@ -854,7 +886,7 @@ function App() {
                     </p>
                   </div>
 
-                  {episode.status === 'available' && episode.videoUrl ? (
+                  {episode.status === 'available' && episode.streamUid ? (
                     <button
                       className="primary"
                       onClick={() => watchEpisode(episode)}
@@ -882,7 +914,7 @@ function App() {
             </div>
 
             <div className="grid">
-              {FALLBACK_SERIES.map((series) => (
+              {seriesList.map((series) => (
                 <article
                   className="card"
                   key={series.id}
@@ -1568,7 +1600,7 @@ function App() {
       {selectedEpisode && (
         <div
           className="modal"
-          onClick={() => setSelectedEpisode(null)}
+          onClick={() => { setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
         >
           <div
             className="modalCard playingCard"
@@ -1576,7 +1608,7 @@ function App() {
           >
             <button
               className="close"
-              onClick={() => setSelectedEpisode(null)}
+              onClick={() => { setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
               aria-label="Close episode"
             >
               <X size={20} />
@@ -1584,7 +1616,7 @@ function App() {
 
             <div className="videoWrapper">
               <iframe
-                src={selectedEpisode.videoUrl}
+                src={episodePlaybackUrl}
                 title={selectedEpisode.title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
