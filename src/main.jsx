@@ -69,6 +69,17 @@ const FALLBACK_FILMS = [
 ];
 
 // --------------------------------------------------
+// 30-DAY LAUNCH PREMIERE
+// Pakistan Standard Time: 30 Dec 2026 00:00 through 29 Jan 2027 23:59
+// --------------------------------------------------
+const LAUNCH_PROMO_START = Date.parse('2026-12-29T19:00:00.000Z');
+const LAUNCH_PROMO_END = Date.parse('2027-01-29T19:00:00.000Z');
+const isLaunchFreeFilm = (film) =>
+  film?.title?.trim().toLowerCase() === 'the night the flag changed' &&
+  Date.now() >= LAUNCH_PROMO_START &&
+  Date.now() < LAUNCH_PROMO_END;
+
+// --------------------------------------------------
 // SERIES
 // --------------------------------------------------
 
@@ -492,20 +503,23 @@ function App() {
   };
 
   const playSelectedFilm = async () => {
-    if (!user) {
-      setAuthError('Please sign in to watch premium films.');
-      setAuthMode('login');
-      return;
-    }
-    const activeSubscription = await refreshSubscription();
-    if (!activeSubscription) {
-      setBillingMessage('A verified AI FLIX Premium subscription is required to watch this film.');
-      setAuthMode('account');
-      return;
+    const launchFree = isLaunchFreeFilm(selected);
+    if (!launchFree) {
+      if (!user) {
+        setAuthError('Please sign in to watch premium films.');
+        setAuthMode('login');
+        return;
+      }
+      const activeSubscription = await refreshSubscription();
+      if (!activeSubscription) {
+        setBillingMessage('A verified AI FLIX Premium subscription is required to watch this film.');
+        setAuthMode('account');
+        return;
+      }
     }
     if (selected?.streamUid) {
       const { data, error } = await supabase.functions.invoke('create-stream-playback', {
-        body: { videoUid: selected.streamUid }
+        body: { videoUid: selected.streamUid, launchPromo: launchFree }
       });
       if (error || !data?.token) {
         setBillingMessage(data?.error || error?.message || 'Could not start secure playback.');
