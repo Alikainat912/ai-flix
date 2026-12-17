@@ -772,6 +772,7 @@ function App() {
           style={{ cursor: 'pointer' }}
         >
           <img src="https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/file_00000000062081f493845d3774c6e8f9.png" alt="AI FLIX" className="brandLogo" />
+          <span className="brandWordmark"><span>AI</span> FLIX</span>
         </div>
 
         <nav>
@@ -1172,12 +1173,18 @@ function App() {
 
                   {!query && activePage === 'home' && (
                     <article className="card baliPosterCard">
-                      <img src="/bali-coming-soon.jpg" alt="BALI original — coming soon" />
-                      <div className="baliPosterShade" />
-                      <div className="baliPosterCopy">
-                        <span className="eyebrow">AI FLIX ORIGINAL</span>
-                        <h2>BALI</h2>
-                        <p>COMING SOON</p>
+                      <div className="baliPosterArtwork">
+                        <img src="/bali-coming-soon.jpg" alt="BALI original — coming soon" />
+                        <div className="baliPosterShade" />
+                        <div className="baliPosterCopy">
+                          <span className="eyebrow">AI FLIX ORIGINAL</span>
+                          <h2>BALI</h2>
+                          <p>COMING SOON</p>
+                        </div>
+                      </div>
+                      <div className="cardBody">
+                        <h3>Bali</h3>
+                        <p>AI FLIX • Coming Soon</p>
                       </div>
                     </article>
                   )}
