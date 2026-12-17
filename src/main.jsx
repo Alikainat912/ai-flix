@@ -1103,7 +1103,7 @@ function App() {
                   <button
                     className="primary"
                     onClick={() => {
-                      setSelectedSeries(FALLBACK_SERIES[0]);
+                      setSelectedSeries(seriesList[0] || FALLBACK_SERIES[0]);
                       changePage('series-detail');
                     }}
                   >
