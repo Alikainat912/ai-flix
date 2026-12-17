@@ -1085,12 +1085,31 @@ function App() {
           /* HOME AND MOVIE BROWSE PAGES */
 
           <>
-            {/* BALI — FLAGSHIP HOMEPAGE HERO */}
+            {/* THE OTHER WOMAN — FEATURED HOMEPAGE HERO */}
             {activePage === 'home' && (
-              <section className="hero heroPremium baliHero" style={{backgroundImage:"url(/bali-coming-soon.jpg)"}}>
+              <section
+                className="hero heroPremium baliHero"
+                style={{backgroundImage:"url(https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/Screenshot_20261101_112024_Flow.jpg)"}}
+              >
                 <div className="heroShade" />
-                <button className="primary baliExploreButton" onClick={()=>changePage('browse')}>Explore AI FLIX <ChevronRight size={18}/></button>
-                <div className="heroIndex"><strong>01</strong><span> / COMING SOON</span></div>
+                <div className="heroCopy">
+                  <span className="heroKicker">AI FLIX ORIGINAL SERIES</span>
+                  <span className="eyebrow">A PSYCHOLOGICAL THRILLER</span>
+                  <h1>THE OTHER WOMAN</h1>
+                  <p className="description">
+                    A perfect marriage. An impossible message. A secret that refuses to stay buried.
+                  </p>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      setSelectedSeries(FALLBACK_SERIES[0]);
+                      changePage('series-detail');
+                    }}
+                  >
+                    Explore Series <ChevronRight size={18}/>
+                  </button>
+                </div>
+                <div className="heroIndex"><strong>01</strong><span> / AI FLIX ORIGINAL</span></div>
               </section>
             )}
 
