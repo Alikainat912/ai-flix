@@ -22,28 +22,29 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const videoUid = typeof body.videoUid === "string" ? body.videoUid.trim() : "";
-    const launchPromoRequested = body.launchPromo === true;
+    const prelaunchFilmAccessRequested = body.launchPromo === true;
     if (!/^[a-f0-9]{32}$/i.test(videoUid)) return json({ error: "A valid video is required." }, 400);
 
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
     const nowMs = Date.now();
-    // 30 days in Pakistan Standard Time: 30 Dec 2026 through 29 Jan 2027.
-    const promoStart = Date.parse("2026-12-29T19:00:00.000Z");
-    const promoEnd = Date.parse("2027-01-29T19:00:00.000Z");
-    const promoActive = launchPromoRequested && nowMs >= promoStart && nowMs < promoEnd;
+    // Free film access runs through 30 Dec 2026 Pakistan time; cutoff is 31 Dec 00:00 PKT.
+    const prelaunchFilmAccessEnd = Date.parse("2026-12-30T19:00:00.000Z");
+    const prelaunchFilmAccessActive = prelaunchFilmAccessRequested && nowMs < prelaunchFilmAccessEnd;
 
     const { data: video, error: videoError } = await admin.from("stream_videos")
       .select("cloudflare_uid,title,status").eq("cloudflare_uid", videoUid).eq("status", "ready").maybeSingle();
     if (videoError || !video) return json({ error: "This video is not available." }, 404);
 
-    const isFlagFilm = video.title?.trim().toLowerCase() === "the night the flag changed";
-    if (!(promoActive && isFlagFilm)) {
-      const authHeader = req.headers.get("Authorization");
-      if (!authHeader) return json({ error: "Sign-in is required." }, 401);
-      const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
-      const { data: { user }, error: userError } = await userClient.auth.getUser();
-      if (userError || !user) return json({ error: "Your session is invalid. Please sign in again." }, 401);
+    // Series episodes are never included in the temporary film offer.
+    const seriesEpisodeTitles = new Set(["the first message", "someone knows", "the photograph", "don't trust him", "the other woman"]);
+    const isSeriesEpisode = seriesEpisodeTitles.has(video.title?.trim().toLowerCase() || "");
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) return json({ error: "Sign-in is required." }, 401);
+    const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: { user }, error: userError } = await userClient.auth.getUser();
+    if (userError || !user) return json({ error: "Your session is invalid. Please sign in again." }, 401);
 
+    if (!(prelaunchFilmAccessActive && !isSeriesEpisode)) {
       const { data: entitlement, error: subError } = await admin.from("play_subscriptions")
         .select("id").eq("user_id", user.id)
         .in("status", ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"])
