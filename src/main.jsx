@@ -69,15 +69,13 @@ const FALLBACK_FILMS = [
 ];
 
 // --------------------------------------------------
-// 30-DAY LAUNCH PREMIERE
-// Pakistan Standard Time: 30 Dec 2026 00:00 through 29 Jan 2027 23:59
+// PRE-LAUNCH FILM ACCESS
+// Sign-in required. Films are free through 30 Dec 2026
+// Pakistan time; series remain Premium at all times.
 // --------------------------------------------------
-const LAUNCH_PROMO_START = Date.parse('2026-12-29T19:00:00.000Z');
-const LAUNCH_PROMO_END = Date.parse('2027-01-29T19:00:00.000Z');
-const isLaunchFreeFilm = (film) =>
-  film?.title?.trim().toLowerCase() === 'the night the flag changed' &&
-  Date.now() >= LAUNCH_PROMO_START &&
-  Date.now() < LAUNCH_PROMO_END;
+const PRELAUNCH_FILM_ACCESS_END = Date.parse('2026-12-30T19:00:00.000Z');
+const isPrelaunchFreeFilm = (film) =>
+  Boolean(film) && Date.now() < PRELAUNCH_FILM_ACCESS_END;
 
 // --------------------------------------------------
 // SERIES
@@ -503,13 +501,13 @@ function App() {
   };
 
   const playSelectedFilm = async () => {
-    const launchFree = isLaunchFreeFilm(selected);
+    const launchFree = isPrelaunchFreeFilm(selected);
+    if (!user) {
+      setAuthError('Please sign in to watch films.');
+      setAuthMode('login');
+      return;
+    }
     if (!launchFree) {
-      if (!user) {
-        setAuthError('Please sign in to watch premium films.');
-        setAuthMode('login');
-        return;
-      }
       const activeSubscription = await refreshSubscription();
       if (!activeSubscription) {
         setBillingMessage('A verified AI FLIX Premium subscription is required to watch this film.');
