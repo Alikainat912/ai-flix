@@ -769,8 +769,7 @@ function App() {
           onClick={() => changePage('home')}
           style={{ cursor: 'pointer' }}
         >
-          <img src="https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/file_00000000062081f493845d3774c6e8f9.png" alt="AI FLIX" className="brandLogo" />
-          <span className="brandWordmark"><span>AI</span> FLIX</span>
+          <img src="/aiflix-logo.svg" alt="AI FLIX" className="brandLogo" />
         </div>
 
         <nav>
@@ -1329,7 +1328,7 @@ function App() {
           onClick={() => changePage('home')}
           style={{ cursor: 'pointer' }}
         >
-          <img src="https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/file_00000000062081f493845d3774c6e8f9.png" alt="AI FLIX" className="brandLogo" />
+          <img src="/aiflix-logo.svg" alt="AI FLIX" className="brandLogo" />
         </div>
 
         <p>© 2026 AI Flix. Original films. Independent cinema.</p>
