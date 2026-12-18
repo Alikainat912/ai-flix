@@ -1095,6 +1095,26 @@ function App() {
           /* HOME AND MOVIE BROWSE PAGES */
 
           <>
+            {/* AI FLIX CINEMATIC BRAND TRAILER */}
+            {activePage === 'home' && (
+              <section className="brandTrailerSection" aria-label="AI FLIX brand trailer">
+                <div className="brandTrailerHeading">
+                  <span className="eyebrow">THE AI FLIX STORY</span>
+                  <h1>AI FLIX <em>— The Beginning of Something Greater</em></h1>
+                  <p>Your Home for Cinema.</p>
+                </div>
+                <div className="brandTrailerFrame">
+                  <iframe
+                    src="https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/8ac6f743618c117930f379ea4905a9e3/iframe?autoplay=true&muted=true&controls=true&loop=true&preload=true"
+                    title="AI FLIX — The Beginning of Something Greater"
+                    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                    allowFullScreen
+                    loading="eager"
+                  />
+                </div>
+              </section>
+            )}
+
             {/* THE OTHER WOMAN — FEATURED HOMEPAGE HERO */}
             {activePage === 'home' && (
               <section
