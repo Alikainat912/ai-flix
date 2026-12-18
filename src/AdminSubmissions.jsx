@@ -121,7 +121,18 @@ export default function AdminSubmissions({ user }) {
       .update({ status }).eq('id', row.id);
     if (updateError) setNotice('Could not update status: ' + updateError.message);
     else {
-      setNotice('Status updated to ' + (STATUSES.find(item => item[0] === status)?.[1] || status) + '.');
+      const label = STATUSES.find(item => item[0] === status)?.[1] || status;
+      const emailStatuses = ['awaiting_documents', 'under_review', 'accepted', 'on_hold', 'declined', 'ready_to_publish', 'published'];
+      if (emailStatuses.includes(status)) {
+        const { error: emailError } = await supabase.functions.invoke('notify-film-submission', {
+          body: { submissionId: row.id, status }
+        });
+        setNotice(emailError
+          ? 'Status updated to ' + label + ', but the email could not be sent: ' + emailError.message
+          : 'Status updated to ' + label + '. Filmmaker email notification processed.');
+      } else {
+        setNotice('Status updated to ' + label + '.');
+      }
       await load();
     }
     setSaving('');
