@@ -781,6 +781,7 @@ function App() {
           <button onClick={() => changePage('categories')}>
             Categories
           </button>
+          <button onClick={() => changePage('submit-film')}>Submit Your Film</button>
           {isAdmin && <button onClick={() => changePage('studio')}>Studio</button>}
         </nav>
 
