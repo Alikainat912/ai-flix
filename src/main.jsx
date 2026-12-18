@@ -15,6 +15,7 @@ import './styles.css';
 import Studio from './Studio';
 import SubmitFilm from './SubmitFilm';
 import AdminSubmissions from './AdminSubmissions';
+import TrackSubmission from './TrackSubmission';
 import { supabase } from './supabase';
 import {
   purchaseAndVerifyPlan,
@@ -783,6 +784,7 @@ function App() {
             Categories
           </button>
           <button onClick={() => changePage('submit-film')}>Submit Your Film</button>
+          <button onClick={() => changePage('track-submission')}>Track Submission</button>
           {isAdmin && <button onClick={() => changePage('studio')}>Studio</button>}
           {isAdmin && <button onClick={() => changePage('submissions')}>Film Submissions</button>}
         </nav>
@@ -819,6 +821,8 @@ function App() {
 
         {activePage === 'submit-film' ? (
           <SubmitFilm />
+        ) : activePage === 'track-submission' ? (
+          <TrackSubmission />
         ) : activePage === 'submissions' && isAdmin ? (
           <AdminSubmissions user={user} />
         ) : activePage === 'studio' && isAdmin ? (
