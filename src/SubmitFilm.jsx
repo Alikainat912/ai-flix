@@ -18,7 +18,8 @@ export default function SubmitFilm() {
   const submit = async (event) => {
     event.preventDefault();
     setBusy(true); setMessage(''); setReference('');
-    const payload = {
+    const referenceCode = 'AIF-' + crypto.randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
+    const payload = {\n      reference_code: referenceCode,
       ...form,
       filmmaker_name: form.filmmaker_name.trim(),
       email: form.email.trim().toLowerCase(),
@@ -26,14 +27,14 @@ export default function SubmitFilm() {
       synopsis: form.synopsis.trim(),
       status: 'new'
     };
-    const { data, error } = await supabase.from('film_submissions').insert(payload).select('reference_code').single();
+    const { error } = await supabase.from('film_submissions').insert(payload);
     setBusy(false);
     if (error) {
       setMessage('We could not receive your submission. Please try again or email support@aiflixmovies.com.');
       console.error('Film submission failed:', error.message);
       return;
     }
-    setReference(data.reference_code);
+    setReference(referenceCode);
     setMessage('Your film has been submitted successfully. AI FLIX will review your submission and contact you by email.');
     setForm(initial);
   };
