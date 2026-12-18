@@ -150,7 +150,7 @@ export default function AdminSubmissions({ user }) {
     </div>
     {notice && <p role="status" style={{ ...styles.muted, color: '#b5edc4' }}>{notice}</p>}
     {error && <div style={{ ...styles.panel, color: '#ff9ca7' }}>Could not load submissions: {error}<p style={styles.muted}>Check that your signed-in account is listed in the Supabase admins table and that the admin SELECT policy is enabled.</p></div>}
-    {loading ? <p style={styles.muted}>Loading private submissions…</p> : !error && visible.length === 0 ? <div style={styles.panel}><h3>No submissions found</h3><p style={styles.muted}>There are no submissions matching this filter.</p></div> : <div style={{ display: 'grid', gap:: 18 }}>
+    {loading ? <p style={styles.muted}>Loading private submissions…</p> : !error && visible.length === 0 ? <div style={styles.panel}><h3>No submissions found</h3><p style={styles.muted}>There are no submissions matching this filter.</p></div> : <div style={{ display: 'grid', gap: 18 }}>
       {visible.map(row => {
         const review = reviews[row.id] || blankReview();
         const total = totalScore(review);
