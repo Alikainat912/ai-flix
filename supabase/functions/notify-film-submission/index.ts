@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
       }
-      const { data: tracked, error: trackError } = await admin
+      const { data: tracked, error: trackError } = await adminClient
         .from("film_submissions")
         .select("reference_code,film_title,title,status,created_at")
         .eq("reference_code", reference)
