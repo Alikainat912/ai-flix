@@ -18,8 +18,10 @@ export default function SubmitFilm() {
   const submit = async (event) => {
     event.preventDefault();
     setBusy(true); setMessage(''); setReference('');
-    const referenceCode = 'AIF-' + crypto.randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
+    const submissionId = crypto.randomUUID();
+    const referenceCode = 'AIF-' + submissionId.replaceAll('-', '').slice(0, 10).toUpperCase();
     const payload = {
+      id: submissionId,
       reference_code: referenceCode,
       filmmaker_name: form.filmmaker_name.trim(),
       filmmaker_email: form.email.trim().toLowerCase(),
@@ -43,15 +45,14 @@ export default function SubmitFilm() {
       status: 'new'
     };
     try {
-      const { data: savedSubmission, error } = await supabase.from('film_submissions')
-        .insert(payload).select('id').single();
+      const { error } = await supabase.from('film_submissions').insert(payload);
       if (error) {
         console.error('Film submission failed:', error);
         setMessage('Submission error: ' + error.message);
         return;
       }
       const { error: emailError } = await supabase.functions.invoke('notify-film-submission', {
-        body: { submissionId: savedSubmission.id, status: 'new' }
+        body: { submissionId, status: 'new' }
       });
       setReference(referenceCode);
       setMessage(emailError
