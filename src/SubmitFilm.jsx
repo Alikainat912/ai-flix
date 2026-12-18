@@ -19,12 +19,26 @@ export default function SubmitFilm() {
     event.preventDefault();
     setBusy(true); setMessage(''); setReference('');
     const referenceCode = 'AIF-' + crypto.randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
-    const payload = {\n      reference_code: referenceCode,
-      ...form,
+    const payload = {
+      reference_code: referenceCode,
       filmmaker_name: form.filmmaker_name.trim(),
-      email: form.email.trim().toLowerCase(),
+      filmmaker_email: form.email.trim().toLowerCase(),
+      filmmaker_phone: form.phone.trim(),
       film_title: form.film_title.trim(),
+      production_type: form.production_type,
+      format: form.format,
+      genre: form.genre,
+      runtime: form.runtime,
+      language: form.language,
+      filmmaker_country: form.country,
+      year: form.year,
       synopsis: form.synopsis.trim(),
+      screening_url: form.screening_url.trim(),
+      poster_url: form.poster_url.trim(),
+      trailer_url: form.trailer_url.trim(),
+      ai_tools: form.ai_tools.trim(),
+      rights_confirmed: form.rights_confirmed,
+      privacy_confirmed: form.privacy_confirmed,
       status: 'new'
     };
     const { error } = await supabase.from('film_submissions').insert(payload);
