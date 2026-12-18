@@ -63,7 +63,38 @@ Deno.serve(async (req) => {
     const adminClient = createClient(supabaseUrl, serviceKey);
     const authHeader = req.headers.get("Authorization") || "";
     const token = authHeader.replace(/^Bearer\s+/i, "");
-    const { submissionId, status } = await req.json();
+    const { action, submissionId, status, referenceCode, filmmakerEmail } = await req.json();
+
+    // Public status lookup: requires both the reference and submitter email.
+    // Only non-sensitive tracking fields are returned.
+    if (action === "track") {
+      const reference = String(referenceCode || "").trim().toUpperCase();
+      const email = String(filmmakerEmail || "").trim().toLowerCase();
+      if (!/^AIF-[A-F0-9]{10}$/.test(reference) || !email || email.length > 254) {
+        return new Response(JSON.stringify({ error: "Enter a valid reference number and email address." }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+      const { data: tracked, error: trackError } = await admin
+        .from("film_submissions")
+        .select("reference_code,film_title,title,status,created_at")
+        .eq("reference_code", reference)
+        .eq("filmmaker_email", email)
+        .maybeSingle();
+      if (trackError) throw trackError;
+      if (!tracked) {
+        return new Response(JSON.stringify({ error: "We couldn't find a submission matching those details. Check your reference and email." }), {
+          status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+      return new Response(JSON.stringify({
+        reference: tracked.reference_code,
+        filmTitle: tracked.film_title || tracked.title || "Untitled film",
+        status: tracked.status,
+        submittedAt: tracked.created_at
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     if (!submissionId || !status || !statusCopy[status]) {
       return new Response(JSON.stringify({ error: "Invalid submission or notification status." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
