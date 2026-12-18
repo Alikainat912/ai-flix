@@ -1362,3 +1362,15 @@ footer a:hover {
 .submissionField input,.submissionField select,.submissionField textarea{width:100%;box-sizing:border-box;background:#111318;border:1px solid #343741;border-radius:9px;padding:13px;color:#f5f5f5;font:inherit;font-weight:400;min-width:0}
 .submissionField input:focus,.submissionField select:focus,.submissionField textarea:focus{outline:2px solid #e50920;outline-offset:1px}
 @media(max-width:640px){.submissionGrid{grid-template-columns:1fr}}
+
+
+/* AI FLIX cinematic brand trailer at the top of the homepage */
+.brandTrailerSection{padding:34px 5.5% 30px;background:#08090d}
+.brandTrailerHeading{max-width:1100px;margin:0 auto 18px;text-align:center}
+.brandTrailerHeading .eyebrow{color:#e50920;letter-spacing:2.5px}
+.brandTrailerHeading h1{margin:10px 0 7px;color:#f7f7f8;font-family:'Playfair Display',Georgia,serif;font-size:clamp(25px,4vw,43px);line-height:1.15;letter-spacing:-.7px}
+.brandTrailerHeading h1 em{color:#e34a59;font-weight:400}
+.brandTrailerHeading p{margin:0;color:#aeb0b9;font-size:12px;letter-spacing:3px;text-transform:uppercase}
+.brandTrailerFrame{position:relative;width:100%;max-width:1440px;margin:0 auto;aspect-ratio:16/9;max-height:760px;overflow:hidden;background:#000;border:1px solid rgba(229,9,32,.35);border-radius:8px;box-shadow:0 18px 55px rgba(0,0,0,.4)}
+.brandTrailerFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+@media(max-width:700px){.brandTrailerSection{padding:24px 4% 22px}.brandTrailerHeading{margin-bottom:14px}.brandTrailerHeading h1{font-size:26px;line-height:1.2}.brandTrailerHeading p{font-size:10px;letter-spacing:2px}.brandTrailerFrame{aspect-ratio:16/9;border-radius:5px}}
