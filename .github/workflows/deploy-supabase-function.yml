@@ -9,6 +9,7 @@ on:
       - 'supabase/functions/create-stream-upload/**'
       - 'supabase/functions/publish-stream-video/**'
       - 'supabase/functions/create-stream-playback/**'
+      - 'supabase/functions/notify-film-submission/**'
       - '.github/workflows/deploy-supabase-function.yml'
 
 jobs:
@@ -45,3 +46,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: supabase functions deploy create-stream-playback --project-ref wugdmnouiomxtltxmuen --yes
+      - name: Deploy filmmaker submission notifications and tracking
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy notify-film-submission --project-ref wugdmnouiomxtltxmuen --yes
