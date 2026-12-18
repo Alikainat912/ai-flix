@@ -55,9 +55,26 @@ export default function SubmitFilm() {
         body: { submissionId, status: 'new' }
       });
       setReference(referenceCode);
-      setMessage(emailError
-        ? 'Your film has been submitted successfully. Your reference is shown below. The confirmation email could not be sent automatically, but AI FLIX has received your submission.'
-        : 'Your film has been submitted successfully. A confirmation email has been sent.');
+      if (emailError) {
+        let detail = emailError.message || 'Unknown email-function error';
+        const response = emailError.context;
+        if (response) {
+          try {
+            const body = await response.clone().json();
+            detail = body?.error || body?.message || detail;
+          } catch {
+            try {
+              const raw = await response.clone().text();
+              if (raw) detail = raw.slice(0, 500);
+            } catch {}
+          }
+          if (response.status) detail = 'HTTP ' + response.status + ': ' + detail;
+        }
+        console.error('AI FLIX confirmation email failed:', emailError, detail);
+        setMessage('Your film has been submitted successfully. Reference: ' + referenceCode + '. Confirmation email error: ' + detail);
+      } else {
+        setMessage('Your film has been submitted successfully. A confirmation email has been sent.');
+      }
       setForm(initial);
     } catch (error) {
       console.error('Film submission exception:', error);
