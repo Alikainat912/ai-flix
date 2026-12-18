@@ -43,14 +43,20 @@ export default function SubmitFilm() {
       status: 'new'
     };
     try {
-      const { error } = await supabase.from('film_submissions').insert(payload);
+      const { data: savedSubmission, error } = await supabase.from('film_submissions')
+        .insert(payload).select('id').single();
       if (error) {
         console.error('Film submission failed:', error);
         setMessage('Submission error: ' + error.message);
         return;
       }
+      const { error: emailError } = await supabase.functions.invoke('notify-film-submission', {
+        body: { submissionId: savedSubmission.id, status: 'new' }
+      });
       setReference(referenceCode);
-      setMessage('Your film has been submitted successfully. AI FLIX will review your submission and contact you by email.');
+      setMessage(emailError
+        ? 'Your film has been submitted successfully. Your reference is shown below. The confirmation email could not be sent automatically, but AI FLIX has received your submission.'
+        : 'Your film has been submitted successfully. A confirmation email has been sent.');
       setForm(initial);
     } catch (error) {
       console.error('Film submission exception:', error);
