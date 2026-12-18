@@ -14,6 +14,7 @@ import {
 import './styles.css';
 import Studio from './Studio';
 import SubmitFilm from './SubmitFilm';
+import AdminSubmissions from './AdminSubmissions';
 import { supabase } from './supabase';
 import {
   purchaseAndVerifyPlan,
@@ -783,6 +784,7 @@ function App() {
           </button>
           <button onClick={() => changePage('submit-film')}>Submit Your Film</button>
           {isAdmin && <button onClick={() => changePage('studio')}>Studio</button>}
+          {isAdmin && <button onClick={() => changePage('submissions')}>Film Submissions</button>}
         </nav>
 
         <div className="navRight">
@@ -817,6 +819,8 @@ function App() {
 
         {activePage === 'submit-film' ? (
           <SubmitFilm />
+        ) : activePage === 'submissions' && isAdmin ? (
+          <AdminSubmissions user={user} />
         ) : activePage === 'studio' && isAdmin ? (
           <Studio onPublished={(video) => setFilms((current) => [
               { id: 'stream-' + video.id, title: video.title, year: video.year, runtime: video.duration || '', genre: video.genre || 'Original Cinema', country: 'AI FLIX', creator: 'AI FLIX', description: video.description || '', poster: video.poster_url || '', videoUrl: '', streamUid: video.cloudflare_uid },
