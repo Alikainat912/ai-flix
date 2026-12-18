@@ -42,16 +42,22 @@ export default function SubmitFilm() {
       privacy_confirmed: form.privacy_confirmed,
       status: 'new'
     };
-    const { error } = await supabase.from('film_submissions').insert(payload);
-    setBusy(false);
-    if (error) {
-      setMessage('We could not receive your submission. Please try again or email support@aiflixmovies.com.');
-      console.error('Film submission failed:', error.message);
-      return;
+    try {
+      const { error } = await supabase.from('film_submissions').insert(payload);
+      if (error) {
+        console.error('Film submission failed:', error);
+        setMessage('Submission error: ' + error.message);
+        return;
+      }
+      setReference(referenceCode);
+      setMessage('Your film has been submitted successfully. AI FLIX will review your submission and contact you by email.');
+      setForm(initial);
+    } catch (error) {
+      console.error('Film submission exception:', error);
+      setMessage('Submission error: ' + (error?.message || 'Unknown network or browser error'));
+    } finally {
+      setBusy(false);
     }
-    setReference(referenceCode);
-    setMessage('Your film has been submitted successfully. AI FLIX will review your submission and contact you by email.');
-    setForm(initial);
   };
 
   const field = (label, key, props = {}) => (
