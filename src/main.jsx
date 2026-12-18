@@ -815,7 +815,9 @@ function App() {
 
         {/* SERIES DETAIL PAGE */}
 
-        {activePage === 'submit-film' ? (\n          <SubmitFilm />\n        ) : activePage === 'studio' && isAdmin ? (
+        {activePage === 'submit-film' ? (
+          <SubmitFilm />
+        ) : activePage === 'studio' && isAdmin ? (
           <Studio onPublished={(video) => setFilms((current) => [
               { id: 'stream-' + video.id, title: video.title, year: video.year, runtime: video.duration || '', genre: video.genre || 'Original Cinema', country: 'AI FLIX', creator: 'AI FLIX', description: video.description || '', poster: video.poster_url || '', videoUrl: '', streamUid: video.cloudflare_uid },
               ...current.filter((film) =>
