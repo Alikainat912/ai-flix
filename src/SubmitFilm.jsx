@@ -24,6 +24,7 @@ export default function SubmitFilm() {
       filmmaker_name: form.filmmaker_name.trim(),
       filmmaker_email: form.email.trim().toLowerCase(),
       filmmaker_phone: form.phone.trim(),
+      title: form.film_title.trim(), // legacy NOT NULL column in the existing Supabase table
       film_title: form.film_title.trim(),
       production_type: form.production_type,
       format: form.format,
