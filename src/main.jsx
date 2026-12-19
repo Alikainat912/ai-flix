@@ -785,6 +785,7 @@ function App() {
           </button>
           <button onClick={() => changePage('submit-film')}>Submit Your Film</button>
           <button onClick={() => changePage('track-submission')}>Track Submission</button>
+          <button onClick={() => changePage('about')}>About Us</button>
           {isAdmin && <button onClick={() => changePage('studio')}>Studio</button>}
           {isAdmin && <button onClick={() => changePage('submissions')}>Film Submissions</button>}
         </nav>
@@ -1062,6 +1063,46 @@ function App() {
                   ))}
               </div>
             )}
+          </section>
+
+        ) : activePage === 'about' ? (
+          <section className="aboutPage">
+            <div className="aboutHero">
+              <span className="eyebrow">ABOUT AI FLIX</span>
+              <h1>Cinema Has No Boundaries.<br/><em>Neither Do Stories.</em></h1>
+              <p>AI FLIX is an independent cinema and entertainment platform built to bring original productions and distinctive independent films to audiences everywhere.</p>
+            </div>
+
+            <div className="aboutStory">
+              <div>
+                <span className="eyebrow">OUR PURPOSE</span>
+                <h2>A home for stories<br/><em>worth discovering.</em></h2>
+              </div>
+              <p>We bring together original films and series, independent voices and emerging forms of cinema. Through production, film acquisition, distribution and streaming, AI FLIX aims to create more opportunities for distinctive stories to reach audiences.</p>
+            </div>
+
+            <div className="aboutPillars">
+              <article><span>01</span><h3>Original Productions</h3><p>Developing and producing films and series with a distinct creative identity.</p></article>
+              <article><span>02</span><h3>Independent Cinema</h3><p>Discovering independent filmmakers and stories from different places and perspectives.</p></article>
+              <article><span>03</span><h3>AI & Emerging Cinema</h3><p>Exploring AI-generated, AI-assisted and experimental filmmaking alongside traditional independent cinema.</p></article>
+              <article><span>04</span><h3>Streaming & Distribution</h3><p>Building digital routes for films to be presented, discovered and watched.</p></article>
+            </div>
+
+            <div className="aboutFounder">
+              <span className="eyebrow">FOUNDER'S NOTE</span>
+              <h2>Built on a filmmaker's ambition.</h2>
+              <p>AI FLIX began with a simple belief: stories deserve the chance to be seen. Founded by filmmaker Kainat Ali, the platform is being built as both a home for original work and a place to discover independent cinema from around the world.</p>
+            </div>
+
+            <div className="aboutConnect">
+              <span className="eyebrow">BE PART OF THE STORY</span>
+              <h2>Let's connect.</h2>
+              <p>Are you a filmmaker, creative collaborator or cinema enthusiast? Follow our journey and get in touch.</p>
+              <div className="aboutActions">
+                <a className="primary" href="https://www.instagram.com/aiflixmovies/" target="_blank" rel="noreferrer">Follow AI FLIX on Instagram</a>
+                <span className="aboutPlaySoon">Google Play app link coming soon</span>
+              </div>
+            </div>
           </section>
 
         ) : activePage === 'categories' ? (
@@ -1363,7 +1404,11 @@ function App() {
           <img src="/aiflix-logo.svg" alt="AI FLIX" className="brandLogo" />
         </div>
 
-        <p>© 2026 AI Flix. Original films. Independent cinema.</p>
+        <p>© 2026 AI FLIX. Original films. Independent cinema.</p>
+        <div className="footerLinks">
+          <button onClick={() => changePage('about')}>About Us</button>
+          <a href="https://www.instagram.com/aiflixmovies/" target="_blank" rel="noreferrer">Instagram</a>
+        </div>
 
         <p>
           Support:{' '}
