@@ -1088,11 +1088,23 @@ function App() {
               <article><span>04</span><h3>Streaming & Distribution</h3><p>Building digital routes for films to be presented, discovered and watched.</p></article>
             </div>
 
-            <div className="aboutFounder">
-              <span className="eyebrow">FOUNDER'S NOTE</span>
-              <h2>Built on a filmmaker's ambition.</h2>
-              <p>AI FLIX began with a simple belief: stories deserve the chance to be seen. Founded by filmmaker Kainat Ali, the platform is being built as both a home for original work and a place to discover independent cinema from around the world.</p>
-            </div>
+            <section className="aboutFounder" aria-labelledby="founder-title">
+              <div className="aboutFounderPortrait">
+                <img
+                  src="/founder-kainat.webp"
+                  alt="Kainat Ali, Founder and Creative Director of AI FLIX"
+                  loading="lazy"
+                />
+              </div>
+              <div className="aboutFounderCopy">
+                <span className="eyebrow">MEET THE FOUNDER</span>
+                <h2 id="founder-title">Kainat Ali</h2>
+                <p className="founderRole">FOUNDER &amp; CREATIVE DIRECTOR</p>
+                <p>An independent filmmaker and writer, Kainat Ali founded AI FLIX to create a home for original productions and independent cinematic storytelling.</p>
+                <p>With a background in law and a passion for storytelling, she brings together writing, creative direction and emerging filmmaking technologies to develop stories beyond conventional boundaries.</p>
+                <p>Her work includes <em>The Night The Flag Changed</em>, <em>Nothing Left to Lose</em> and <em>The Unspoken Terminus</em>.</p>
+              </div>
+            </section>
 
             <div className="aboutConnect">
               <span className="eyebrow">BE PART OF THE STORY</span>
