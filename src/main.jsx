@@ -323,7 +323,7 @@ function App() {
           runtime: video.duration || '',
           genre: video.genre || 'Original Cinema',
           country: 'AI FLIX',
-          creator: 'AI FLIX',
+          creator: /music/i.test(video.genre || '') ? 'Kainat Ali' : 'AI FLIX',
           description: video.description || 'An original film from AI FLIX.',
           poster: video.poster_url || '',
           videoUrl: '',
@@ -832,7 +832,7 @@ function App() {
           <AdminSubmissions user={user} />
         ) : activePage === 'studio' && isAdmin ? (
           <Studio onPublished={(video) => setFilms((current) => [
-              { id: 'stream-' + video.id, title: video.title, year: video.year, runtime: video.duration || '', genre: video.genre || 'Original Cinema', country: 'AI FLIX', creator: 'AI FLIX', description: video.description || '', poster: video.poster_url || '', videoUrl: '', streamUid: video.cloudflare_uid },
+              { id: 'stream-' + video.id, title: video.title, year: video.year, runtime: video.duration || '', genre: video.genre || 'Original Cinema', country: 'AI FLIX', creator: /music/i.test(video.genre || '') ? 'Kainat Ali' : 'AI FLIX', description: video.description || '', poster: video.poster_url || '', videoUrl: '', streamUid: video.cloudflare_uid },
               ...current.filter((film) =>
                 film.streamUid !== video.cloudflare_uid &&
                 film.title.trim().toLowerCase() !== video.title.trim().toLowerCase()
