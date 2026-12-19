@@ -1418,3 +1418,30 @@ footer a:hover {
 .aboutFounderPortrait{width:100%;max-width:400px}
 .aboutFounderPortrait img{width:100%;height:auto;aspect-ratio:auto;max-height:560px;object-fit:contain;object-position:center;background:#111}
 @media(max-width:700px){.aboutFounderPortrait{max-width:380px}.aboutFounderPortrait img{max-height:520px}}
+
+
+/* Founder portrait: clean vertical editorial frame on mobile and desktop */
+.aboutFounderPortrait{
+  width:100%;
+  max-width:360px;
+  justify-self:center;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  border:1px solid rgba(229,9,32,.38);
+  background:#111;
+}
+.aboutFounderPortrait:before{display:none}
+.aboutFounderPortrait img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:none;
+  aspect-ratio:auto;
+  object-fit:cover;
+  object-position:center 28%;
+  background:#111;
+}
+@media(max-width:700px){
+  .aboutFounderPortrait{max-width:330px;aspect-ratio:4/5}
+  .aboutFounderPortrait img{height:100%;object-fit:cover;object-position:center 28%}
+}
