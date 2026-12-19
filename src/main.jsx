@@ -406,12 +406,15 @@ function App() {
   // SEARCH
   // ------------------------------------------------
 
+  const isMusicVideo = (film) => /music/i.test(film.genre || '');
+  const musicVideos = useMemo(() => films.filter(isMusicVideo), [films]);
+
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
+    const movieCatalogue = films.filter((film) => !isMusicVideo(film));
+    if (!q) return movieCatalogue;
 
-    if (!q) return films;
-
-    return films.filter((film) =>
+    return movieCatalogue.filter((film) =>
       [film.title, film.genre, film.country, film.creator].some(
         (value) => value && value.toLowerCase().includes(q)
       )
@@ -779,6 +782,7 @@ function App() {
           <button onClick={() => changePage('home')}>Home</button>
           <button onClick={() => changePage('browse')}>Movies</button>
           <button onClick={() => changePage('series')}>Series</button>
+          <button onClick={() => changePage('music')}>Music</button>
           <button onClick={() => changePage('mylist')}>My List</button>
           <button onClick={() => changePage('categories')}>
             Categories
@@ -930,6 +934,35 @@ function App() {
                 </article>
               ))}
             </div>
+          </section>
+
+        ) : activePage === 'music' ? (
+
+          /* AI FLIX MUSIC CATALOGUE */
+
+          <section className="section">
+            <div className="sectionHead"><h2>AI FLIX MUSIC</h2></div>
+            <p className="description">Original music and music videos from AI FLIX artists.</p>
+            {musicVideos.length === 0 ? (
+              <div className="emptyState">
+                <h2>Music is coming to AI FLIX</h2>
+                <p>Original songs and music videos will appear here.</p>
+              </div>
+            ) : (
+              <div className="grid">
+                {musicVideos.map((video) => (
+                  <article className="card" key={video.id} onClick={() => openFilm(video)}>
+                    {video.poster ? <img src={video.poster} alt={video.title} /> : (
+                      <div style={{ aspectRatio: '2 / 3', display: 'grid', placeItems: 'center', padding: 20, boxSizing: 'border-box', background: 'linear-gradient(145deg, #301018, #09090d)', textAlign: 'center' }}>
+                        <div><div className="eyebrow">AI FLIX MUSIC</div><h2 style={{ color: '#fff', fontSize: 28 }}>{video.title}</h2><p style={{ color: '#bbb' }}>{video.creator || 'Original Music'}</p></div>
+                      </div>
+                    )}
+                    <div className="cardOverlay"><span>{video.runtime || 'Music Video'}</span><span>Original Music</span></div>
+                    <div className="cardBody"><h3>{video.title}</h3><p>{video.creator || 'AI FLIX Music'} • {video.year}</p></div>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
 
         ) : activePage === 'series' ? (
