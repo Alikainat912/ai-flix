@@ -1152,6 +1152,7 @@ function App() {
             {activePage === 'home' && (
               <section className="brandTrailerSection" aria-label="AI FLIX brand trailer">
                 <div className="brandTrailerHeading">
+                  <img src="/aiflix-logo.svg" alt="AI FLIX" className="homeBrandLogo" />
                   <span className="eyebrow">THE AI FLIX STORY</span>
                   <h1>AI FLIX <em>— The Beginning of Something Greater</em></h1>
                   <p>Your Home for Cinema.</p>
