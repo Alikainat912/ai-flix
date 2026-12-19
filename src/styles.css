@@ -1374,3 +1374,30 @@ footer a:hover {
 .brandTrailerFrame{position:relative;width:100%;max-width:1440px;margin:0 auto;aspect-ratio:16/9;max-height:760px;overflow:hidden;background:#000;border:1px solid rgba(229,9,32,.35);border-radius:8px;box-shadow:0 18px 55px rgba(0,0,0,.4)}
 .brandTrailerFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 @media(max-width:700px){.brandTrailerSection{padding:24px 4% 22px}.brandTrailerHeading{margin-bottom:14px}.brandTrailerHeading h1{font-size:26px;line-height:1.2}.brandTrailerHeading p{font-size:10px;letter-spacing:2px}.brandTrailerFrame{aspect-ratio:16/9;border-radius:5px}}
+
+
+/* ABOUT AI FLIX PAGE */
+.aboutPage{background:#08090d;color:#f5f5f7;min-height:70vh}
+.aboutHero{padding:105px 9% 90px;background:radial-gradient(ellipse at 78% 25%,rgba(145,12,31,.24),transparent 42%),linear-gradient(135deg,#101116,#08090d 70%);border-bottom:1px solid #292027}
+.aboutHero h1{max-width:900px;margin:20px 0 22px;font-family:'Playfair Display',Georgia,serif;font-size:clamp(42px,7vw,76px);line-height:1.06;letter-spacing:-1.8px}
+.aboutHero h1 em,.aboutStory h2 em{color:#e34a59;font-weight:400}
+.aboutHero>p{max-width:690px;color:#b8bac3;font-size:16px;line-height:1.9}
+.aboutStory{padding:78px 9%;display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center;border-bottom:1px solid #24242b}
+.aboutStory h2,.aboutFounder h2,.aboutConnect h2{margin:15px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:clamp(32px,4.5vw,49px);line-height:1.15}
+.aboutStory>p,.aboutFounder>p,.aboutConnect>p{color:#afb1bb;font-size:14px;line-height:2}
+.aboutPillars{padding:65px 9%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#25232a}
+.aboutPillars article{padding:35px;background:#0c0d12}
+.aboutPillars article>span{color:#e50920;font-size:11px;letter-spacing:2px}
+.aboutPillars h3{margin:15px 0 9px;font-family:'Playfair Display',Georgia,serif;font-size:24px}
+.aboutPillars p{margin:0;color:#aeb0b9;font-size:13px;line-height:1.8}
+.aboutFounder{padding:80px 9%;background:linear-gradient(110deg,#160a0e,#0b0c10 65%)}
+.aboutFounder>p{max-width:760px;margin-top:20px}
+.aboutConnect{padding:85px 9%;text-align:center;background:#0c0d12;border-top:1px solid #2a1a20}
+.aboutConnect>p{max-width:600px;margin:18px auto 25px}
+.aboutActions{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap}
+.aboutActions .primary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.aboutPlaySoon{padding:13px 17px;color:#999ca7;border:1px solid #383943;border-radius:6px;font-size:12px}
+.footerLinks{display:flex;align-items:center;gap:18px}
+.footerLinks button,.footerLinks a{padding:0;border:0;background:none;color:#c5c6cd;font:inherit;font-size:12px;text-decoration:none;cursor:pointer}
+.footerLinks button:hover,.footerLinks a:hover{color:#fff}
+@media(max-width:700px){.aboutHero{padding:70px 6% 60px}.aboutHero>p{font-size:14px}.aboutStory{padding:55px 6%;grid-template-columns:1fr;gap:18px}.aboutPillars{padding:1px;grid-template-columns:1fr}.aboutPillars article{padding:27px 6%}.aboutFounder{padding:60px 6%}.aboutConnect{padding:65px 6%}.aboutActions{align-items:stretch;flex-direction:column}.aboutPlaySoon{display:block}.footerLinks{gap:15px}}
