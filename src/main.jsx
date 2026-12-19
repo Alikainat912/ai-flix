@@ -282,7 +282,15 @@ function App() {
           }
         });
 
-        setFilms(mergedFilms);
+        // Preserve Cloudflare Stream entries loaded in parallel (for example, Delusion).
+        // The movie loader must not overwrite them if its request finishes later.
+        setFilms((current) => [
+          ...mergedFilms,
+          ...current.filter((film) =>
+            film.streamUid &&
+            !mergedFilms.some((movie) => movie.title?.trim().toLowerCase() === film.title?.trim().toLowerCase())
+          )
+        ]);
       } catch (error) {
         console.error('Unexpected movie loading error:', error);
         if (mounted) setFilms(FALLBACK_FILMS);
