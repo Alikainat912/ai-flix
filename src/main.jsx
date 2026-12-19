@@ -236,7 +236,11 @@ function App() {
 
         if (!mounted) return;
 
-        const databaseFilms = (data || []).map((movie) => {
+        const databaseFilms = (data || []).filter((movie) =>
+          movie.cloudflare_uid !== '8ac6f743618c117930f379ea4905a9e3' &&
+          !String(movie.video_url || '').includes('8ac6f743618c117930f379ea4905a9e3') &&
+          !/beginning of something greater/i.test(movie.title || '')
+        ).map((movie) => {
           const existingFilm = FALLBACK_FILMS.find(
             (film) =>
               film.title.trim().toLowerCase() ===
@@ -315,7 +319,11 @@ function App() {
         FALLBACK_SERIES.flatMap((series) => series.episodes.map((episode) => normalizedTitle(episode.title)))
       );
       const streamFilms = data
-        .filter((video) => !matchedEpisodeTitles.has(normalizedTitle(video.title)))
+        .filter((video) =>
+          video.cloudflare_uid !== '8ac6f743618c117930f379ea4905a9e3' &&
+          !/beginning of something greater/i.test(video.title || '') &&
+          !matchedEpisodeTitles.has(normalizedTitle(video.title))
+        )
         .map((video) => ({
           id: 'stream-' + video.id,
           title: video.title,
