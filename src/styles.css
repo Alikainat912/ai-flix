@@ -1412,3 +1412,9 @@ footer a:hover {
 .aboutFounderCopy p{max-width:680px;color:#afb1bb;font-size:14px;line-height:1.9;margin:16px 0 0}
 .aboutFounderCopy .founderRole{margin-top:0;color:#e34a59;font-size:11px;font-weight:700;letter-spacing:2.2px}
 @media(max-width:700px){.aboutFounder{grid-template-columns:1fr;gap:34px}.aboutFounderPortrait{max-width:360px}.aboutFounderCopy{text-align:left}.aboutFounderCopy h2{font-size:42px}}
+
+
+/* Founder portrait: show the complete image without cropping */
+.aboutFounderPortrait{width:100%;max-width:400px}
+.aboutFounderPortrait img{width:100%;height:auto;aspect-ratio:auto;max-height:560px;object-fit:contain;object-position:center;background:#111}
+@media(max-width:700px){.aboutFounderPortrait{max-width:380px}.aboutFounderPortrait img{max-height:520px}}
