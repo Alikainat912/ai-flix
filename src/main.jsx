@@ -1773,7 +1773,7 @@ function App() {
                   onClick={playSelectedFilm}
                 >
                   <Play size={18} fill="currentColor" />
-                  {playing ? 'Playing' : 'Play Film'}
+                  {playing ? 'Playing' : isMusicVideo(selected) ? 'Play Music Video' : 'Play Film'}
                 </button>
 
                 <button
