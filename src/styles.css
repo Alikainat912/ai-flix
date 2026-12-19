@@ -1446,9 +1446,3 @@ footer a:hover {
   .aboutFounderPortrait img{height:100%;object-fit:cover;object-position:center 28%}
 }
 
-
-/* Stronger AI FLIX brand presence in navigation and homepage */
-.nav{min-height:94px}
-.brand .brandLogo{width:82px;height:82px}
-.homeBrandLogo{display:block;width:clamp(150px,20vw,230px);height:auto;max-height:170px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 0 18px rgba(229,9,32,.18))}
-@media(max-width:700px){.nav{min-height:78px;padding-top:10px;padding-bottom:10px}.brand .brandLogo{width:66px;height:66px}.homeBrandLogo{width:150px;max-height:125px;margin-bottom:10px}}
