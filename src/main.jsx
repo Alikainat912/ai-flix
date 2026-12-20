@@ -423,7 +423,9 @@ function App() {
   // ------------------------------------------------
 
   const isMusicVideo = (film) => /music/i.test(film.genre || '');
-  const musicVideos = useMemo(() => films.filter(isMusicVideo), [films]);
+  // Music section is intentionally in Coming Soon mode until the first official release.
+  // Keep existing music uploads in the database; do not expose them publicly yet.
+  const musicVideos = useMemo(() => [], []);
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
