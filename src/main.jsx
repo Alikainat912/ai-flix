@@ -425,7 +425,7 @@ function App() {
   const isMusicVideo = (film) => /music/i.test(film.genre || '');
   // Show published music videos in the AI FLIX Music catalogue.
   const musicVideos = useMemo(
-    () => films.filter((film) => isMusicVideo(film)),
+    () => films.filter((film) => isMusicVideo(film) && !/^(delusion)$/i.test((film.title || '').trim())),
     [films]
   );
 
