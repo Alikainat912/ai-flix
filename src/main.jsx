@@ -1737,7 +1737,7 @@ function App() {
                     allowFullScreen
                     style={{
                       width: '100%',
-                      aspectRatio: '16 / 9',
+                      aspectRatio: /^tasveer$/i.test((selected?.title || '').trim()) ? '9 / 16' : '16 / 9',
                       display: 'block',
                       border: 0,
                       background: '#000'
