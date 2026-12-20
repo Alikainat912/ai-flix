@@ -971,8 +971,8 @@ function App() {
             ) : (
               <div className="grid">
                 {musicVideos.map((video) => (
-                  <article className="card" key={video.id} onClick={() => openFilm(video)}>
-                    {video.poster ? <img src={video.poster} alt={video.title} /> : (
+                  <article className="card musicVideoCard" key={video.id} onClick={() => openFilm(video)}>
+                    {video.poster ? <img src={video.poster} alt={video.title} style={{ width: '100%', aspectRatio: '2 / 3', height: 'auto', objectFit: 'cover', display: 'block' }} /> : (
                       <div style={{ aspectRatio: '2 / 3', display: 'grid', placeItems: 'center', padding: 20, boxSizing: 'border-box', background: 'linear-gradient(145deg, #301018, #09090d)', textAlign: 'center' }}>
                         <div><div className="eyebrow">AI FLIX MUSIC</div><h2 style={{ color: '#fff', fontSize: 28 }}>{video.title}</h2><p style={{ color: '#bbb' }}>{video.creator || 'Original Music'}</p></div>
                       </div>
