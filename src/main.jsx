@@ -564,14 +564,8 @@ function App() {
 
   const watchEpisode = async (episode) => {
     if (!user) {
-      setAuthError('Please sign in to watch premium episodes.');
+      setAuthError('Please sign in to watch this episode.');
       setAuthMode('login');
-      return;
-    }
-    const activeSubscription = await refreshSubscription();
-    if (!activeSubscription) {
-      setBillingMessage('A verified AI FLIX Premium subscription is required to watch episodes.');
-      setAuthMode('account');
       return;
     }
     if (!episode.streamUid) {
