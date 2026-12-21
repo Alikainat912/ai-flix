@@ -236,10 +236,18 @@ function App() {
 
         if (!mounted) return;
 
+        const normalizedEpisodeTitle = (value) => (value || '').trim().toLowerCase();
+        const seriesEpisodeTitles = new Set(
+          FALLBACK_SERIES.flatMap((series) =>
+            series.episodes.map((episode) => normalizedEpisodeTitle(episode.title))
+          )
+        );
+
         const databaseFilms = (data || []).filter((movie) =>
           movie.cloudflare_uid !== '8ac6f743618c117930f379ea4905a9e3' &&
           !String(movie.video_url || '').includes('8ac6f743618c117930f379ea4905a9e3') &&
-          !/beginning of something greater/i.test(movie.title || '')
+          !/beginning of something greater/i.test(movie.title || '') &&
+          !seriesEpisodeTitles.has(normalizedEpisodeTitle(movie.title))
         ).map((movie) => {
           const existingFilm = FALLBACK_FILMS.find(
             (film) =>
