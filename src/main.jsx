@@ -1330,6 +1330,62 @@ function App() {
               )}
             </section>
 
+            {/* MUSIC SHOWCASE — ALL PUBLISHED MUSIC VIDEOS */}
+            {!query && activePage === 'home' && (
+              <section className="section musicShowcase">
+                <div className="sectionHead">
+                  <div>
+                    <span className="eyebrow">SOUND. VISION. ORIGINALITY.</span>
+                    <h2>AI FLIX Music Showcase</h2>
+                  </div>
+                  <button className="secondary" onClick={() => changePage('music')}>
+                    View All Music <ChevronRight size={16} />
+                  </button>
+                </div>
+
+                {musicVideos.length === 0 ? (
+                  <div className="emptyState">
+                    <p>New original music is coming soon.</p>
+                  </div>
+                ) : (
+                  <div className="grid">
+                    {musicVideos.map((video) => (
+                      <article
+                        className="card musicVideoCard"
+                        key={video.id}
+                        onClick={() => openFilm(video)}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {video.poster ? (
+                          <img
+                            src={video.poster}
+                            alt={video.title}
+                            style={{ width: '100%', aspectRatio: '2 / 3', height: 'auto', objectFit: 'cover', display: 'block' }}
+                          />
+                        ) : (
+                          <div style={{ aspectRatio: '2 / 3', display: 'grid', placeItems: 'center', padding: 20, boxSizing: 'border-box', background: 'linear-gradient(145deg, #301018, #09090d)', textAlign: 'center' }}>
+                            <div>
+                              <div className="eyebrow">AI FLIX MUSIC</div>
+                              <h2 style={{ color: '#fff', fontSize: 28 }}>{video.title}</h2>
+                              <p style={{ color: '#bbb' }}>{video.creator || 'Original Music'}</p>
+                            </div>
+                          </div>
+                        )}
+                        <div className="cardOverlay">
+                          <span>{video.runtime || 'Music Video'}</span>
+                          <span>Original Music</span>
+                        </div>
+                        <div className="cardBody">
+                          <h3>{video.title}</h3>
+                          <p>{video.creator || 'AI FLIX Music'} • {video.year}</p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
             {/* SERIES BELOW FILMS ON HOMEPAGE */}
 
             {!query && activePage === 'home' && (
@@ -1389,25 +1445,6 @@ function App() {
               </section>
             )}
 
-            {/* AI FLIX MUSIC FEATURED HOMEPAGE CARD */}
-            {!query && activePage === 'home' && (
-              <section className="section" style={{ marginTop: 28 }}>
-                <article
-                  onClick={() => changePage('music')}
-                  style={{ cursor: 'pointer', position: 'relative', overflow: 'hidden', minHeight: 190, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap', padding: 'clamp(22px, 5vw, 42px)', borderRadius: 16, border: '1px solid #4a2028', background: 'radial-gradient(circle at 85% 20%, rgba(229,9,32,.28), transparent 38%), linear-gradient(120deg, #171014, #09090d 70%)' }}
-                >
-                  <div style={{ position: 'relative', zIndex: 1, maxWidth: 560 }}>
-                    <span className="eyebrow">SOUND. VISION. ORIGINALITY.</span>
-                    <h2 style={{ fontSize: 'clamp(27px, 5vw, 42px)', margin: '10px 0' }}>AI FLIX <span style={{ color: '#e50920' }}>MUSIC</span></h2>
-                    <p style={{ color: '#bbb', lineHeight: 1.7, margin: '0 0 16px' }}>
-                      Discover original songs and music videos. {musicVideos.length > 0 ? <>Now featuring {musicVideos[0].title} by {musicVideos[0].creator || 'Kainat Ali'}.</> : 'A new destination for music and visual storytelling.'}
-                    </p>
-                    <button className="primary" onClick={(event) => { event.stopPropagation(); changePage('music'); }}>Explore Music <ChevronRight size={17} /></button>
-                  </div>
-                  <div aria-hidden="true" style={{ width: 118, height: 118, flex: '0 0 118px', borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'linear-gradient(145deg, #e50920, #5b0714)', boxShadow: '0 0 55px rgba(229,9,32,.25)', fontSize: 48, color: '#fff' }}>♫</div>
-                </article>
-              </section>
-            )}
             {/* HOMEPAGE LOWER SECTIONS */}
 
             {!query && activePage === 'home' && (
