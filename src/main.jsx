@@ -1777,7 +1777,7 @@ function App() {
                     allowFullScreen
                     style={{
                       width: '100%',
-                      aspectRatio: /^(tasveer|manipulation|gol\s*gol)$/i.test((selected?.title || '').trim()) ? '9 / 16' : '16 / 9',
+                      aspectRatio: /^(tasveer|manipulation|gol\s*gol|naseeban)$/i.test((selected?.title || '').trim()) ? '9 / 16' : '16 / 9',
                       display: 'block',
                       border: 0,
                       background: '#000'
