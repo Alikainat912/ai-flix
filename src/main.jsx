@@ -166,6 +166,20 @@ function App() {
   const [subscription, setSubscription] = useState(null);
   const [billingLoading, setBillingLoading] = useState(false);
   const [billingMessage, setBillingMessage] = useState('');
+  const [playbackSessionId] = useState(() => {
+    try {
+      const key = 'aiflix_playback_session_id';
+      const existing = window.sessionStorage.getItem(key);
+      if (existing) return existing;
+      const created = window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : 'aiflix-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      window.sessionStorage.setItem(key, created);
+      return created;
+    } catch {
+      return 'aiflix-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    }
+  });
 
   // ------------------------------------------------
   // AUTHENTICATION
@@ -520,7 +534,19 @@ function App() {
     setStreamPlaybackUrl('');
   };
 
+  const releasePlaybackSession = async () => {
+    if (!user) return;
+    try {
+      await supabase.functions.invoke('playback-session', {
+        body: { action: 'release', sessionId: playbackSessionId }
+      });
+    } catch (error) {
+      console.warn('Could not release playback session:', error);
+    }
+  };
+
   const closeFilm = () => {
+    releasePlaybackSession();
     setSelected(null);
     setPlaying(false);
     setStreamPlaybackUrl('');
@@ -538,9 +564,14 @@ function App() {
       setAuthMode('account');
       return;
     }
+    if (!selected?.streamUid) {
+      setBillingMessage('This title is not yet available for secure AI FLIX streaming. It will be playable once it is hosted on AI FLIX Stream.');
+      setAuthMode('account');
+      return;
+    }
     if (selected?.streamUid) {
       const { data, error } = await supabase.functions.invoke('create-stream-playback', {
-        body: { videoUid: selected.streamUid }
+        body: { videoUid: selected.streamUid, sessionId: playbackSessionId }
       });
       if (error || !data?.token) {
         setBillingMessage(data?.error || error?.message || 'Could not start secure playback.');
@@ -568,7 +599,7 @@ function App() {
       return;
     }
     const { data, error } = await supabase.functions.invoke('create-stream-playback', {
-      body: { videoUid: episode.streamUid }
+      body: { videoUid: episode.streamUid, sessionId: playbackSessionId }
     });
     if (error || !data?.token) {
       setBillingMessage(data?.error || error?.message || 'Could not start secure episode playback.');
@@ -689,6 +720,7 @@ function App() {
   // ------------------------------------------------
 
   const signOut = async () => {
+    await releasePlaybackSession();
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -730,6 +762,31 @@ function App() {
   useEffect(() => {
     refreshSubscription();
   }, [user]);
+
+  useEffect(() => {
+    if (!user || (!playing && !selectedEpisode)) return;
+    let active = true;
+    const heartbeat = async () => {
+      const { data, error } = await supabase.functions.invoke('playback-session', {
+        body: { action: 'heartbeat', sessionId: playbackSessionId }
+      });
+      if (active && !error && data?.active === false) {
+        setPlaying(false);
+        setSelected(null);
+        setStreamPlaybackUrl('');
+        setSelectedEpisode(null);
+        setEpisodePlaybackUrl('');
+        setBillingMessage('Your AI FLIX account is playing on another screen. Close playback on that device before watching here.');
+        setAuthMode('account');
+      }
+    };
+    heartbeat();
+    const timer = window.setInterval(heartbeat, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [user, playing, selectedEpisode, playbackSessionId]);
 
   const buySubscription = async (basePlanId) => {
     if (!user) {
@@ -1847,7 +1904,7 @@ function App() {
       {selectedEpisode && (
         <div
           className="modal"
-          onClick={() => { setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
+          onClick={() => { releasePlaybackSession(); setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
         >
           <div
             className="modalCard playingCard"
