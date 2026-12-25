@@ -54,7 +54,7 @@ const FALLBACK_FILMS = [
       'Nothing Left to Lose — an AI-assisted short film by independent filmmaker Kainat Ali.',
     poster:
       'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/867052322_1788628477263587.jpg',
-    videoUrl: 'https://www.youtube.com/embed/zG9y4fBlcLw'
+    videoUrl: ''
   },
   {
     id: 'unspoken-terminus',
@@ -68,7 +68,7 @@ const FALLBACK_FILMS = [
       'A science-fiction meditation on language, mystery, human connection and the boundaries of understanding.',
     poster:
       'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/21257650_1788675699651661.jpg',
-    videoUrl: 'https://www.youtube.com/embed/95PDubDKBhI'
+    videoUrl: ''
   }
 ];
 
@@ -277,8 +277,8 @@ function App() {
               movie.poster_url?.trim() ||
               existingFilm?.poster ||
               '',
-            videoUrl:
-              existingFilm?.id === 'night-flag' ? '' : (existingFilm?.videoUrl || movie.video_url || '')
+            // Full films must be hosted on private AI FLIX Stream for membership protection.
+            videoUrl: ''
           };
         });
 
@@ -575,6 +575,7 @@ function App() {
       });
       if (error || !data?.token) {
         setBillingMessage(data?.error || error?.message || 'Could not start secure playback.');
+        setAuthMode('account');
         return;
       }
       setStreamPlaybackUrl('https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/' + data.token + '/iframe');
@@ -603,6 +604,7 @@ function App() {
     });
     if (error || !data?.token) {
       setBillingMessage(data?.error || error?.message || 'Could not start secure episode playback.');
+      setAuthMode('account');
       return;
     }
     setEpisodePlaybackUrl('https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/' + data.token + '/iframe');
@@ -1786,7 +1788,7 @@ function App() {
                       <>
                         <h3 style={{ margin: '8px 0 6px' }}>Choose AI FLIX Premium</h3>
                         <p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.6, margin: '0 0 12px' }}>
-                          Unlock the premium film and series catalogue. Google Play will show the final price and billing terms before you confirm.
+                          Unlock the full film and series catalogue on one screen at a time. Your monthly membership renews automatically unless cancelled. Google Play will show the final price before you confirm.
                         </p>
                         <button className="primary" onClick={() => buySubscription('premium-monthly')} disabled={billingLoading}>Monthly · PKR 599</button>
                         <p style={{ color: '#999', fontSize: '12px', lineHeight: 1.5, margin: '8px 0 0' }}>Billed monthly through Google Play. Your membership renews automatically unless cancelled.</p>
