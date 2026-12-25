@@ -747,53 +747,6 @@ function App() {
     };
   }, [user, playing, selectedEpisode, playbackSessionId]);
 
-  const buySubscription = async (basePlanId) => {
-    if (!user) {
-      setAuthError('Please sign in before subscribing.');
-      setAuthMode('login');
-      return;
-    }
-    setBillingLoading(true);
-    setBillingMessage('');
-    try {
-      await purchaseAndVerifyPlan({ supabase, userId: user.id, basePlanId });
-      await refreshSubscription();
-      setBillingMessage('Your AI FLIX Premium subscription is verified and active.');
-    } catch (error) {
-      console.error('Google Play purchase failed:', error);
-      setBillingMessage(error.message || 'We could not complete your subscription. Please try again.');
-    } finally {
-      setBillingLoading(false);
-    }
-  };
-
-  const restoreSubscription = async () => {
-    if (!user) return;
-    setBillingLoading(true);
-    setBillingMessage('');
-    try {
-      await restoreAndVerifyPurchases({ supabase, userId: user.id });
-      await refreshSubscription();
-      setBillingMessage('Your Google Play purchase has been restored and verified.');
-    } catch (error) {
-      setBillingMessage(error.message || 'No restorable AI FLIX subscription was found.');
-    } finally {
-      setBillingLoading(false);
-    }
-  };
-
-  const manageSubscription = async () => {
-    setBillingLoading(true);
-    setBillingMessage('');
-    try {
-      await openGooglePlaySubscriptionManagement();
-    } catch (error) {
-      setBillingMessage(error.message || 'Could not open Google Play subscription management.');
-    } finally {
-      setBillingLoading(false);
-    }
-  };
-
   // RENDER
   // ------------------------------------------------
 
