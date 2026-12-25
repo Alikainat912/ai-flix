@@ -22,39 +22,27 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const videoUid = typeof body.videoUid === "string" ? body.videoUid.trim() : "";
-    const prelaunchFilmAccessRequested = body.launchPromo === true;
     if (!/^[a-f0-9]{32}$/i.test(videoUid)) return json({ error: "A valid video is required." }, 400);
 
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-    const nowMs = Date.now();
-    // Free film access runs through 30 Dec 2026 Pakistan time; cutoff is 31 Dec 00:00 PKT.
-    const prelaunchFilmAccessEnd = Date.parse("2026-12-30T19:00:00.000Z");
-    const prelaunchFilmAccessActive = prelaunchFilmAccessRequested && nowMs < prelaunchFilmAccessEnd;
-
     const { data: video, error: videoError } = await admin.from("stream_videos")
       .select("cloudflare_uid,title,status").eq("cloudflare_uid", videoUid).eq("status", "ready").maybeSingle();
     if (videoError || !video) return json({ error: "This video is not available." }, 404);
-
-    // Series episodes are never included in the temporary film offer.
-    const seriesEpisodeTitles = new Set(["the first message", "someone knows", "the photograph", "don't trust him", "the other woman"]);
-    const isSeriesEpisode = seriesEpisodeTitles.has(video.title?.trim().toLowerCase() || "");
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Sign-in is required." }, 401);
     const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
     const { data: { user }, error: userError } = await userClient.auth.getUser();
     if (userError || !user) return json({ error: "Your session is invalid. Please sign in again." }, 401);
 
-    if (!(prelaunchFilmAccessActive && !isSeriesEpisode)) {
-      const { data: entitlement, error: subError } = await admin.from("play_subscriptions")
-        .select("id").eq("user_id", user.id)
-        .in("status", ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"])
-        .gt("expiry_time", new Date().toISOString()).order("expiry_time", { ascending: false }).limit(1).maybeSingle();
-      if (subError) {
-        console.error("Premium entitlement check failed:", subError.message);
-        return json({ error: "Could not verify your Premium subscription." }, 500);
-      }
-      if (!entitlement) return json({ error: "An active AI FLIX Premium subscription is required." }, 403);
+    const { data: entitlement, error: subError } = await admin.from("play_subscriptions")
+      .select("id").eq("user_id", user.id)
+      .in("status", ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"])
+      .gt("expiry_time", new Date().toISOString()).order("expiry_time", { ascending: false }).limit(1).maybeSingle();
+    if (subError) {
+      console.error("Premium entitlement check failed:", subError.message);
+      return json({ error: "Could not verify your Premium subscription." }, 500);
     }
+    if (!entitlement) return json({ error: "An active AI FLIX Premium subscription is required." }, 403);
 
     const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${video.cloudflare_uid}/token`, {
       method: "POST", headers: { Authorization: `Bearer ${cfToken}` },
