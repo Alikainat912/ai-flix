@@ -45,6 +45,22 @@ Deno.serve(async (req) => {
     const cf = await check.json();
     if (!check.ok || !cf.success || !cf.result) return json({ error: "Cloudflare could not find this uploaded video." }, 400);
     if (!cf.result.readyToStream) return json({ error: "The video is still processing. Try publishing it again later." }, 409);
+
+    // All full-length catalogue titles must require signed playback URLs.
+    const secureResponse = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${uid}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cfToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ uid, requireSignedURLs: true }),
+    });
+    const secureResult = await secureResponse.json();
+    if (!secureResponse.ok || !secureResult.success || secureResult.result?.requireSignedURLs !== true) {
+      console.error("Could not enable signed URLs for published video:", secureResponse.status);
+      return json({ error: "The video is ready, but AI FLIX could not secure its playback. It was not added to the catalogue." }, 502);
+    }
+
     const duration = Number(cf.result.duration || 0);
     const runtime = duration > 0 ? `${Math.floor(duration / 60)} min` : "";
 
