@@ -36,16 +36,6 @@ Deno.serve(async (req) => {
     const { data: { user }, error: userError } = await userClient.auth.getUser();
     if (userError || !user) return json({ error: "Your session is invalid. Please sign in again." }, 401);
 
-    const { data: entitlement, error: subError } = await admin.from("play_subscriptions")
-      .select("id").eq("user_id", user.id)
-      .in("status", ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"])
-      .gt("expiry_time", new Date().toISOString()).order("expiry_time", { ascending: false }).limit(1).maybeSingle();
-    if (subError) {
-      console.error("Premium entitlement check failed:", subError.message);
-      return json({ error: "Could not verify your Premium subscription." }, 500);
-    }
-    if (!entitlement) return json({ error: "An active AI FLIX Premium subscription is required." }, 403);
-
     const { data: sessionAcquired, error: sessionError } = await admin.rpc("acquire_playback_session", {
       p_user_id: user.id,
       p_session_id: sessionId,
@@ -72,7 +62,7 @@ Deno.serve(async (req) => {
     const privacyResult = await privacyResponse.json();
     if (!privacyResponse.ok || !privacyResult.success || privacyResult.result?.requireSignedURLs !== true) {
       console.error("Could not enforce signed URLs for playback:", privacyResponse.status);
-      return json({ error: "This title is not yet secured for subscriber playback." }, 502);
+      return json({ error: "This title is not yet secured for AI FLIX playback." }, 502);
     }
 
     const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${video.cloudflare_uid}/token`, {
