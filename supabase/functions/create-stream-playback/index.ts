@@ -22,7 +22,9 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const videoUid = typeof body.videoUid === "string" ? body.videoUid.trim() : "";
+    const sessionId = typeof body.sessionId === "string" ? body.sessionId.trim() : "";
     if (!/^[a-f0-9]{32}$/i.test(videoUid)) return json({ error: "A valid video is required." }, 400);
+    if (!/^[A-Za-z0-9-]{16,80}$/.test(sessionId)) return json({ error: "A valid playback session is required. Please update AI FLIX and try again." }, 400);
 
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: video, error: videoError } = await admin.from("stream_videos")
@@ -43,6 +45,20 @@ Deno.serve(async (req) => {
       return json({ error: "Could not verify your Premium subscription." }, 500);
     }
     if (!entitlement) return json({ error: "An active AI FLIX Premium subscription is required." }, 403);
+
+    const { data: sessionAcquired, error: sessionError } = await admin.rpc("acquire_playback_session", {
+      p_user_id: user.id,
+      p_session_id: sessionId,
+      p_video_uid: videoUid,
+      p_expires_at: new Date(Date.now() + 90000).toISOString(),
+    });
+    if (sessionError) {
+      console.error("Playback session reservation failed:", sessionError.message);
+      return json({ error: "Could not reserve your playback screen. Please try again." }, 500);
+    }
+    if (!sessionAcquired) {
+      return json({ error: "Your AI FLIX account is already playing on another screen. Close playback on that device and try again." }, 409);
+    }
 
     const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${video.cloudflare_uid}/token`, {
       method: "POST", headers: { Authorization: `Bearer ${cfToken}` },
