@@ -60,6 +60,21 @@ Deno.serve(async (req) => {
       return json({ error: "Your AI FLIX account is already playing on another screen. Close playback on that device and try again." }, 409);
     }
 
+    // Reassert privacy for legacy videos imported before signed playback was enabled.
+    const privacyResponse = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${video.cloudflare_uid}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cfToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ uid: video.cloudflare_uid, requireSignedURLs: true }),
+    });
+    const privacyResult = await privacyResponse.json();
+    if (!privacyResponse.ok || !privacyResult.success || privacyResult.result?.requireSignedURLs !== true) {
+      console.error("Could not enforce signed URLs for playback:", privacyResponse.status);
+      return json({ error: "This title is not yet secured for subscriber playback." }, 502);
+    }
+
     const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${video.cloudflare_uid}/token`, {
       method: "POST", headers: { Authorization: `Bearer ${cfToken}` },
     });
