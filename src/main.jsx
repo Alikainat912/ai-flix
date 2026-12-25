@@ -772,13 +772,19 @@ function App() {
       const { data, error } = await supabase.functions.invoke('playback-session', {
         body: { action: 'heartbeat', sessionId: playbackSessionId }
       });
-      if (active && !error && data?.active === false) {
+      if (active && (error || data?.active !== true)) {
+        // Fail closed: never keep a stream playing when the server cannot
+        // confirm that this device still owns the account's playback lease.
         setPlaying(false);
         setSelected(null);
         setStreamPlaybackUrl('');
         setSelectedEpisode(null);
         setEpisodePlaybackUrl('');
-        setBillingMessage('Your AI FLIX account is playing on another screen. Close playback on that device before watching here.');
+        setBillingMessage(
+          error
+            ? 'We could not verify your playback session. Playback has been stopped for your account security. Please try again.'
+            : 'Your AI FLIX account is playing on another screen. Close playback on that device before watching here.'
+        );
         setAuthMode('account');
       }
     };
@@ -1914,7 +1920,7 @@ function App() {
           >
             <button
               className="close"
-              onClick={() => { setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
+              onClick={() => { releasePlaybackSession(); setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
               aria-label="Close episode"
             >
               <X size={20} />
