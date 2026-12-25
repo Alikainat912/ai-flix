@@ -47,8 +47,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick librsvg2-bin
           mkdir -p assets
-          # Use the exact approved AI FLIX PNG already used inside the app.
-          cp assets/file_00000000062081f493845d3774c6e8f9.png assets/icon.png
+          # Generate the Android launcher icon from the approved circular AI FLIX logo used by the app and favicon.
+          rsvg-convert -w 1024 -h 1024 public/aiflix-logo.svg -o assets/icon.png
           magick assets/icon.png -resize 1200x1200 -background black -gravity center -extent 2732x2732 assets/splash.png
           npx --yes @capacitor/assets generate --android
       - name: Sync app assets and native billing plugin
@@ -75,9 +75,9 @@ jobs:
           s = p.read_text()
 
           import re
-          s, version_count = re.subn(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>5', s, count=1)
+          s, version_count = re.subn(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>6', s, count=1)
           if version_count != 1:
-              raise SystemExit("Could not find Android versionCode to update to 5")
+              raise SystemExit("Could not find Android versionCode to update to 6")
 
           def block_bounds(source, opening):
               brace = source.find("{", opening)

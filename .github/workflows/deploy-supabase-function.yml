@@ -9,6 +9,7 @@ on:
       - 'supabase/functions/create-stream-upload/**'
       - 'supabase/functions/publish-stream-video/**'
       - 'supabase/functions/create-stream-playback/**'
+      - 'supabase/functions/playback-session/**'
       - 'supabase/functions/notify-film-submission/**'
       - '.github/workflows/deploy-supabase-function.yml'
 
@@ -46,6 +47,10 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: supabase functions deploy create-stream-playback --project-ref wugdmnouiomxtltxmuen --yes
+      - name: Deploy one-screen playback session function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy playback-session --project-ref wugdmnouiomxtltxmuen --yes
       - name: Deploy filmmaker submission notifications and tracking
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

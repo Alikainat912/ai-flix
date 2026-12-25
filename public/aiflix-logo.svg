@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AI FLIX">
-  <circle cx="256" cy="256" r="248" fill="#000"/>
-  <text x="62" y="316" fill="#d71936" font-family="Arial, Helvetica, sans-serif" font-size="145" font-weight="500" letter-spacing="-8">AI</text>
-  <text x="205" y="316" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="145" font-weight="500" letter-spacing="-7">FLIX</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AI FLIX"><circle cx="256" cy="256" r="256" fill="#000"/><text x="256" y="286" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="146" font-weight="500" letter-spacing="-8"><tspan fill="#d7193f">AI</tspan><tspan fill="#fff">FLIX</tspan></text></svg>

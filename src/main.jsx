@@ -54,7 +54,7 @@ const FALLBACK_FILMS = [
       'Nothing Left to Lose — an AI-assisted short film by independent filmmaker Kainat Ali.',
     poster:
       'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/867052322_1788628477263587.jpg',
-    videoUrl: 'https://www.youtube.com/embed/zG9y4fBlcLw'
+    videoUrl: ''
   },
   {
     id: 'unspoken-terminus',
@@ -68,18 +68,9 @@ const FALLBACK_FILMS = [
       'A science-fiction meditation on language, mystery, human connection and the boundaries of understanding.',
     poster:
       'https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/21257650_1788675699651661.jpg',
-    videoUrl: 'https://www.youtube.com/embed/95PDubDKBhI'
+    videoUrl: ''
   }
 ];
-
-// --------------------------------------------------
-// PRE-LAUNCH FILM ACCESS
-// Sign-in required. Films are free through 30 Dec 2026
-// Pakistan time; series remain Premium at all times.
-// --------------------------------------------------
-const PRELAUNCH_FILM_ACCESS_END = Date.parse('2026-12-30T19:00:00.000Z');
-const isPrelaunchFreeFilm = (film) =>
-  Boolean(film) && Date.now() < PRELAUNCH_FILM_ACCESS_END;
 
 // --------------------------------------------------
 // SERIES
@@ -175,6 +166,20 @@ function App() {
   const [subscription, setSubscription] = useState(null);
   const [billingLoading, setBillingLoading] = useState(false);
   const [billingMessage, setBillingMessage] = useState('');
+  const [playbackSessionId] = useState(() => {
+    try {
+      const key = 'aiflix_playback_session_id';
+      const existing = window.sessionStorage.getItem(key);
+      if (existing) return existing;
+      const created = window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : 'aiflix-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      window.sessionStorage.setItem(key, created);
+      return created;
+    } catch {
+      return 'aiflix-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    }
+  });
 
   // ------------------------------------------------
   // AUTHENTICATION
@@ -272,8 +277,8 @@ function App() {
               movie.poster_url?.trim() ||
               existingFilm?.poster ||
               '',
-            videoUrl:
-              existingFilm?.id === 'night-flag' ? '' : (existingFilm?.videoUrl || movie.video_url || '')
+            // Full films must be hosted on private AI FLIX Stream for membership protection.
+            videoUrl: ''
           };
         });
 
@@ -529,33 +534,48 @@ function App() {
     setStreamPlaybackUrl('');
   };
 
+  const releasePlaybackSession = async () => {
+    if (!user) return;
+    try {
+      await supabase.functions.invoke('playback-session', {
+        body: { action: 'release', sessionId: playbackSessionId }
+      });
+    } catch (error) {
+      console.warn('Could not release playback session:', error);
+    }
+  };
+
   const closeFilm = () => {
+    releasePlaybackSession();
     setSelected(null);
     setPlaying(false);
     setStreamPlaybackUrl('');
   };
 
   const playSelectedFilm = async () => {
-    const launchFree = isPrelaunchFreeFilm(selected);
     if (!user) {
       setAuthError('Please sign in to watch films.');
       setAuthMode('login');
       return;
     }
-    if (!launchFree) {
-      const activeSubscription = await refreshSubscription();
-      if (!activeSubscription) {
-        setBillingMessage('A verified AI FLIX Premium subscription is required to watch this film.');
-        setAuthMode('account');
-        return;
-      }
+    const activeSubscription = await refreshSubscription();
+    if (!activeSubscription) {
+      setBillingMessage('An active AI FLIX membership is required to watch full films.');
+      setAuthMode('account');
+      return;
+    }
+    if (!selected?.streamUid) {
+      setBillingMessage('This title is not yet available for secure AI FLIX streaming. It will be playable once it is hosted on AI FLIX Stream.');
+      setAuthMode('account');
+      return;
     }
     if (selected?.streamUid) {
       const { data, error } = await supabase.functions.invoke('create-stream-playback', {
-        body: { videoUid: selected.streamUid, launchPromo: launchFree }
+        body: { videoUid: selected.streamUid, sessionId: playbackSessionId }
       });
       if (error || !data?.token) {
         setBillingMessage(data?.error || error?.message || 'Could not start secure playback.');
+        setAuthMode('account');
         return;
       }
       setStreamPlaybackUrl('https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/' + data.token + '/iframe');
@@ -573,11 +593,18 @@ function App() {
       setBillingMessage('This episode is not yet published on Cloudflare Stream.');
       return;
     }
+    const activeSubscription = await refreshSubscription();
+    if (!activeSubscription) {
+      setBillingMessage('An active AI FLIX membership is required to watch full episodes.');
+      setAuthMode('account');
+      return;
+    }
     const { data, error } = await supabase.functions.invoke('create-stream-playback', {
-      body: { videoUid: episode.streamUid }
+      body: { videoUid: episode.streamUid, sessionId: playbackSessionId }
     });
     if (error || !data?.token) {
       setBillingMessage(data?.error || error?.message || 'Could not start secure episode playback.');
+      setAuthMode('account');
       return;
     }
     setEpisodePlaybackUrl('https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/' + data.token + '/iframe');
@@ -695,6 +722,7 @@ function App() {
   // ------------------------------------------------
 
   const signOut = async () => {
+    await releasePlaybackSession();
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -736,6 +764,37 @@ function App() {
   useEffect(() => {
     refreshSubscription();
   }, [user]);
+
+  useEffect(() => {
+    if (!user || (!playing && !selectedEpisode)) return;
+    let active = true;
+    const heartbeat = async () => {
+      const { data, error } = await supabase.functions.invoke('playback-session', {
+        body: { action: 'heartbeat', sessionId: playbackSessionId }
+      });
+      if (active && (error || data?.active !== true)) {
+        // Fail closed: never keep a stream playing when the server cannot
+        // confirm that this device still owns the account's playback lease.
+        setPlaying(false);
+        setSelected(null);
+        setStreamPlaybackUrl('');
+        setSelectedEpisode(null);
+        setEpisodePlaybackUrl('');
+        setBillingMessage(
+          error
+            ? 'We could not verify your playback session. Playback has been stopped for your account security. Please try again.'
+            : 'Your AI FLIX account is playing on another screen. Close playback on that device before watching here.'
+        );
+        setAuthMode('account');
+      }
+    };
+    heartbeat();
+    const timer = window.setInterval(heartbeat, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [user, playing, selectedEpisode, playbackSessionId]);
 
   const buySubscription = async (basePlanId) => {
     if (!user) {
@@ -1735,10 +1794,10 @@ function App() {
                       <>
                         <h3 style={{ margin: '8px 0 6px' }}>Choose AI FLIX Premium</h3>
                         <p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.6, margin: '0 0 12px' }}>
-                          Unlock the premium film and series catalogue. Google Play will show the final price and billing terms before you confirm.
+                          Unlock the full film and series catalogue on one screen at a time. Your monthly membership renews automatically unless cancelled. Google Play will show the final price before you confirm.
                         </p>
-                        <button className="primary" onClick={() => buySubscription('premium-monthly')} disabled={billingLoading}>Monthly · PKR 1,400</button>
-                        <button className="secondary" onClick={() => buySubscription('premium-annual')} disabled={billingLoading}>Annual · PKR 12,000</button>
+                        <button className="primary" onClick={() => buySubscription('premium-monthly')} disabled={billingLoading}>Monthly · PKR 599</button>
+                        <p style={{ color: '#999', fontSize: '12px', lineHeight: 1.5, margin: '8px 0 0' }}>Billed monthly through Google Play. Your membership renews automatically unless cancelled.</p>
                       </>
                     )}
                     <button className="secondary" onClick={restoreSubscription} disabled={billingLoading}>Restore Google Play purchase</button>
@@ -1853,7 +1912,7 @@ function App() {
       {selectedEpisode && (
         <div
           className="modal"
-          onClick={() => { setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
+          onClick={() => { releasePlaybackSession(); setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
         >
           <div
             className="modalCard playingCard"
@@ -1861,7 +1920,7 @@ function App() {
           >
             <button
               className="close"
-              onClick={() => { setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
+              onClick={() => { releasePlaybackSession(); setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
               aria-label="Close episode"
             >
               <X size={20} />
