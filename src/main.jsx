@@ -73,15 +73,6 @@ const FALLBACK_FILMS = [
 ];
 
 // --------------------------------------------------
-// PRE-LAUNCH FILM ACCESS
-// Sign-in required. Films are free through 30 Dec 2026
-// Pakistan time; series remain Premium at all times.
-// --------------------------------------------------
-const PRELAUNCH_FILM_ACCESS_END = Date.parse('2026-12-30T19:00:00.000Z');
-const isPrelaunchFreeFilm = (film) =>
-  Boolean(film) && Date.now() < PRELAUNCH_FILM_ACCESS_END;
-
-// --------------------------------------------------
 // SERIES
 // --------------------------------------------------
 
@@ -536,23 +527,20 @@ function App() {
   };
 
   const playSelectedFilm = async () => {
-    const launchFree = isPrelaunchFreeFilm(selected);
     if (!user) {
       setAuthError('Please sign in to watch films.');
       setAuthMode('login');
       return;
     }
-    if (!launchFree) {
-      const activeSubscription = await refreshSubscription();
-      if (!activeSubscription) {
-        setBillingMessage('A verified AI FLIX Premium subscription is required to watch this film.');
-        setAuthMode('account');
-        return;
-      }
+    const activeSubscription = await refreshSubscription();
+    if (!activeSubscription) {
+      setBillingMessage('An active AI FLIX membership is required to watch full films.');
+      setAuthMode('account');
+      return;
     }
     if (selected?.streamUid) {
       const { data, error } = await supabase.functions.invoke('create-stream-playback', {
-        body: { videoUid: selected.streamUid, launchPromo: launchFree }
+        body: { videoUid: selected.streamUid }
       });
       if (error || !data?.token) {
         setBillingMessage(data?.error || error?.message || 'Could not start secure playback.');
@@ -571,6 +559,12 @@ function App() {
     }
     if (!episode.streamUid) {
       setBillingMessage('This episode is not yet published on Cloudflare Stream.');
+      return;
+    }
+    const activeSubscription = await refreshSubscription();
+    if (!activeSubscription) {
+      setBillingMessage('An active AI FLIX membership is required to watch full episodes.');
+      setAuthMode('account');
       return;
     }
     const { data, error } = await supabase.functions.invoke('create-stream-playback', {
@@ -1737,8 +1731,8 @@ function App() {
                         <p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.6, margin: '0 0 12px' }}>
                           Unlock the premium film and series catalogue. Google Play will show the final price and billing terms before you confirm.
                         </p>
-                        <button className="primary" onClick={() => buySubscription('premium-monthly')} disabled={billingLoading}>Monthly · PKR 1,400</button>
-                        <button className="secondary" onClick={() => buySubscription('premium-annual')} disabled={billingLoading}>Annual · PKR 12,000</button>
+                        <button className="primary" onClick={() => buySubscription('premium-monthly')} disabled={billingLoading}>Monthly · PKR 599</button>
+                        <p style={{ color: '#999', fontSize: '12px', lineHeight: 1.5, margin: '8px 0 0' }}>Billed monthly through Google Play. Your membership renews automatically unless cancelled.</p>
                       </>
                     )}
                     <button className="secondary" onClick={restoreSubscription} disabled={billingLoading}>Restore Google Play purchase</button>
