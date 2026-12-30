@@ -121,13 +121,14 @@ export default function Studio({ onPublished }) {
       <input value={title} onChange={e => setTitle(e.target.value)} placeholder={contentType === 'clip' ? 'Clip title (e.g. The Final Confrontation)' : 'Film title'} disabled={busy || !!pending} />
       <input value={year} onChange={e => setYear(e.target.value)} type="number" placeholder="Release year" disabled={busy || !!pending} />
       <input value={genre} onChange={e => setGenre(e.target.value)} placeholder="Genre" disabled={busy || !!pending || contentType === 'clip'} />
-      <input value={posterUrl} onChange={e => setPosterUrl(e.target.value)} placeholder="Poster image URL (optional)" disabled={busy || !!pending} />
+      {contentType !== 'clip' && <input value={posterUrl} onChange={e => setPosterUrl(e.target.value)} placeholder="Poster image URL (optional)" disabled={busy || !!pending} />}
+      {contentType === 'clip' && <p style={{ margin: 0, color: '#999', fontSize: 12 }}>No cover upload needed. AI FLIX will generate the clip preview from the video itself.</p>}
       {contentType === 'clip' && <input value={fullMovieTitle} onChange={e => setFullMovieTitle(e.target.value)} placeholder="Full movie title (must match catalogue title)" disabled={busy || !!pending} />}
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={contentType === 'clip' ? 'Short clip description (optional)' : 'Film description (optional)'} rows={4} disabled={busy || !!pending} />
       {busy && <div style={{ height: 8, background: '#30323a', borderRadius: 20, overflow: 'hidden' }}><div style={{ height: '100%', width: progress + '%', background: 'var(--red)' }} /></div>}
       {busy && <p style={{ margin: 0, color: '#ddd', fontSize: 13 }}>{progress}% uploaded</p>}
       {message && <p role="status" style={{ margin: 0, color: '#ddd', fontSize: 13, lineHeight: 1.6 }}>{message}</p>}
-      <button className="primary" onClick={upload} disabled={busy || !!pending || !file || !title.trim()}>{busy ? 'Uploading…' : '{contentType === 'clip' ? 'Upload and Publish Clip' : 'Upload and Publish Film'}'}</button>
+      <button className="primary" onClick={upload} disabled={busy || !!pending || !file || !title.trim()}>{busy ? 'Uploading…' : contentType === 'clip' ? 'Upload and Publish Clip' : 'Upload and Publish Film'}</button>
       <p style={{ margin: 0, color: '#858792', fontSize: 11, lineHeight: 1.6 }}>Only the AI FLIX administrator account can complete uploads. Keep this screen open during transfer. Cloudflare may need additional time to process the video.</p>
     </div>
   </section>;
