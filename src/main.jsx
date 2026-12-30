@@ -1886,7 +1886,7 @@ function App() {
                     allowFullScreen
                     style={{
                       width: '100%',
-                      aspectRatio: /^(tasveer|manipulation|gol\s*gol|naseeban|ziyarat[\s-]*e[\s-]*ishq)$/i.test((selected?.title || '').trim()) ? '9 / 16' : '16 / 9',
+                      aspectRatio: /movie clip/i.test(selected?.genre || '') || /^(tasveer|manipulation|gol\s*gol|naseeban|ziyarat[\s-]*e[\s-]*ishq)$/i.test((selected?.title || '').trim()) ? '9 / 16' : '16 / 9',
                       display: 'block',
                       border: 0,
                       background: '#000'
