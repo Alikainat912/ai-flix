@@ -432,7 +432,14 @@ function App() {
   const isMusicVideo = (film) => /music/i.test(film.genre || '');
   // Show published music videos in the AI FLIX Music catalogue.
   const musicVideos = useMemo(
-    () => films.filter((film) => isMusicVideo(film) && !/^(delusion)$/i.test((film.title || '').trim())),
+    () => films
+      .filter((film) => isMusicVideo(film) && !/^(delusion)$/i.test((film.title || '').trim()))
+      .sort((a, b) => {
+        const featuredTitle = 'i was born to be a legend';
+        const aFeatured = (a.title || '').trim().toLowerCase() === featuredTitle;
+        const bFeatured = (b.title || '').trim().toLowerCase() === featuredTitle;
+        return Number(bFeatured) - Number(aFeatured);
+      }),
     [films]
   );
 
