@@ -1446,3 +1446,23 @@ footer a:hover {
   .aboutFounderPortrait img{height:100%;object-fit:cover;object-position:center 28%}
 }
 
+
+
+/* MOVIE CLIPS — premium swipeable homepage rail */
+.movieClipsSection{padding:30px 5.5% 34px;background:linear-gradient(180deg,#0d0e13,#08090d);border-bottom:1px solid rgba(255,255,255,.07)}
+.movieClipsHeader{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 18px}
+.movieClipsHeader .eyebrow{margin-bottom:8px}
+.movieClipsHeader h2{margin:0;color:#f7f7f8;font-family:'Playfair Display',Georgia,serif;font-size:clamp(27px,4vw,38px)}
+.movieClipsHeader p{margin:7px 0 0;color:#9fa1ab;font-size:12px}
+.movieClipsCount{padding:7px 10px;color:#e34a59;border:1px solid rgba(229,9,32,.4);border-radius:3px;font-size:9px;font-weight:800;letter-spacing:1.6px;white-space:nowrap}
+.movieClipsRail{display:flex;gap:14px;overflow-x:auto;padding:2px 1px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#4b252c transparent}
+.movieClipCard{flex:0 0 clamp(190px,23vw,270px);min-width:0;scroll-snap-align:start}
+.movieClipPoster{position:relative;width:100%;aspect-ratio:9/14;overflow:hidden;display:flex;align-items:flex-end;padding:17px;text-align:left;color:#fff;background:linear-gradient(145deg,#28131a,#101116 65%,#08090d);background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.12);border-radius:7px}
+.movieClipPoster:after{content:'';position:absolute;inset:0;border:1px solid rgba(229,9,32,.0);transition:border-color .2s;pointer-events:none}
+.movieClipPoster:hover:after{border-color:rgba(229,9,32,.8)}
+.movieClipPlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;display:grid;place-items:center;color:#fff;background:#e50920;border-radius:50%;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.movieClipTag{position:absolute;top:13px;left:13px;padding:6px 8px;color:#fff;background:rgba(229,9,32,.88);font-size:8px;font-weight:800;letter-spacing:1.3px;border-radius:2px}
+.movieClipTitle{position:relative;z-index:1;font-family:'Playfair Display',Georgia,serif;font-size:20px;line-height:1.2;text-shadow:0 2px 10px #000}
+.movieClipCard>p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px;margin:10px 1px 8px;color:#aeb0b9;font-size:11px;line-height:1.55}
+.movieClipWatch{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:#ff5365;font-size:11px;font-weight:700}
+@media(max-width:700px){.movieClipsSection{padding:24px 5% 26px}.movieClipsHeader{margin-bottom:14px}.movieClipCard{flex-basis:68vw;max-width:245px}.movieClipPoster{aspect-ratio:9/13}.movieClipTitle{font-size:19px}}
