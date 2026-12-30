@@ -426,7 +426,7 @@ function App() {
           country: 'AI FLIX',
           creator: /music/i.test(video.genre || '') ? 'Kainat Ali' : 'AI FLIX',
           description: video.description || 'An original film from AI FLIX.',
-          poster: video.poster_url || '',
+          poster: video.poster_url || (/movie clip/i.test(video.genre || '') ? `https://videodelivery.net/${video.cloudflare_uid}/thumbnails/thumbnail.jpg` : ''),
           videoUrl: '',
           streamUid: video.cloudflare_uid
         }));
@@ -1307,7 +1307,7 @@ function App() {
 
           <>
             {/* MOVIE CLIPS — FIRST SECTION ON THE HOMEPAGE */}
-            {activePage === 'home' && !query && movieClips.length > 0 && (
+            {activePage === 'home' && !query && (
               <section className="movieClipsSection" aria-label="Movie Clips">
                 <div className="movieClipsHeader">
                   <div>
@@ -1317,7 +1317,12 @@ function App() {
                   </div>
                   <span className="movieClipsCount">{String(movieClips.length).padStart(2, '0')} CLIPS</span>
                 </div>
-                <div className="movieClipsRail">
+                {movieClips.length === 0 ? (
+                  <div className="movieClipsEmpty">
+                    <span className="movieClipsEmptyMark"><Film size={22}/></span>
+                    <div><strong>First scenes coming soon</strong><p>Memorable moments from AI FLIX films will appear here.</p></div>
+                  </div>
+                ) : <div className="movieClipsRail">
                   {movieClips.map((clip) => (
                     <article className="movieClipCard" key={clip.id}>
                       <button
@@ -1337,7 +1342,7 @@ function App() {
                       </div>
                     </article>
                   ))}
-                </div>
+                </div>}
               </section>
             )}
 
