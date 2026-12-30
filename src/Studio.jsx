@@ -17,6 +17,7 @@ export default function Studio({ onPublished }) {
   const [genre, setGenre] = useState('Original Cinema');
   const [contentType, setContentType] = useState('film');
   const [description, setDescription] = useState('');
+  const [fullMovieTitle, setFullMovieTitle] = useState('');
   const [posterUrl, setPosterUrl] = useState('');
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -42,7 +43,7 @@ export default function Studio({ onPublished }) {
       setPending(null);
       try { window.localStorage.removeItem(PENDING_KEY); } catch {}
       setMessage(item.genre === 'Movie Clip' ? 'Published successfully. Your clip will appear in the Movie Clips section on the homepage.' : 'Published successfully. Your film is now in the AI FLIX catalogue.');
-      setFile(null); setTitle(''); setDescription(''); setPosterUrl(''); setProgress(100);
+      setFile(null); setTitle(''); setDescription(''); setFullMovieTitle(''); setPosterUrl(''); setProgress(100);
     } catch (error) {
       setPending(item);
       setMessage((error.message || 'Publishing failed.') + ' Your uploaded video has been kept. Retry publishing; do not upload it again.');
@@ -72,7 +73,7 @@ export default function Studio({ onPublished }) {
         });
         job.start();
       });
-      const item = { videoUid: init.videoUid, title: title.trim(), description: description.trim(), year: releaseYear, genre: contentType === 'clip' ? 'Movie Clip' : genre.trim(), posterUrl: posterUrl.trim() };
+      const item = { videoUid: init.videoUid, title: title.trim(), description: contentType === 'clip' && fullMovieTitle.trim() ? description.trim() + '\\nFULL_MOVIE_TITLE: ' + fullMovieTitle.trim() : description.trim(), year: releaseYear, genre: contentType === 'clip' ? 'Movie Clip' : genre.trim(), posterUrl: posterUrl.trim() };
       setPending(item);
       try { window.localStorage.setItem(PENDING_KEY, JSON.stringify(item)); } catch {}
       setProgress(100);
@@ -121,7 +122,8 @@ export default function Studio({ onPublished }) {
       <input value={year} onChange={e => setYear(e.target.value)} type="number" placeholder="Release year" disabled={busy || !!pending} />
       <input value={genre} onChange={e => setGenre(e.target.value)} placeholder="Genre" disabled={busy || !!pending || contentType === 'clip'} />
       <input value={posterUrl} onChange={e => setPosterUrl(e.target.value)} placeholder="Poster image URL (optional)" disabled={busy || !!pending} />
-      <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Film description (optional)" rows={4} disabled={busy || !!pending} />
+      {contentType === 'clip' && <input value={fullMovieTitle} onChange={e => setFullMovieTitle(e.target.value)} placeholder="Full movie title (must match catalogue title)" disabled={busy || !!pending} />}
+      <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={contentType === 'clip' ? 'Short clip description (optional)' : 'Film description (optional)'} rows={4} disabled={busy || !!pending} />
       {busy && <div style={{ height: 8, background: '#30323a', borderRadius: 20, overflow: 'hidden' }}><div style={{ height: '100%', width: progress + '%', background: 'var(--red)' }} /></div>}
       {busy && <p style={{ margin: 0, color: '#ddd', fontSize: 13 }}>{progress}% uploaded</p>}
       {message && <p role="status" style={{ margin: 0, color: '#ddd', fontSize: 13, lineHeight: 1.6 }}>{message}</p>}
