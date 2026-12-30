@@ -16,9 +16,7 @@ import {
 } from 'lucide-react';
 import './styles.css';
 import Studio from './Studio';
-import SubmitFilm from './SubmitFilm';
 import AdminSubmissions from './AdminSubmissions';
-import TrackSubmission from './TrackSubmission';
 import { supabase } from './supabase';
 
 // AdMob is intentionally configured with Google's test banner during rollout.
@@ -938,8 +936,6 @@ function App() {
           <button onClick={() => changePage('categories')}>
             Categories
           </button>
-          <button onClick={() => changePage('submit-film')}>Submit Your Film</button>
-          <button onClick={() => changePage('track-submission')}>Track Submission</button>
           <button onClick={() => changePage('about')}>About Us</button>
           {isAdmin && <button onClick={() => changePage('studio')}>Studio</button>}
           {isAdmin && <button onClick={() => changePage('submissions')}>Film Submissions</button>}
@@ -975,11 +971,7 @@ function App() {
 
         {/* SERIES DETAIL PAGE */}
 
-        {activePage === 'submit-film' ? (
-          <SubmitFilm />
-        ) : activePage === 'track-submission' ? (
-          <TrackSubmission />
-        ) : activePage === 'submissions' && isAdmin ? (
+        {activePage === 'submissions' && isAdmin ? (
           <AdminSubmissions user={user} />
         ) : activePage === 'studio' && isAdmin ? (
           <Studio onPublished={(video) => setFilms((current) => [
