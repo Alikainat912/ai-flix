@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
@@ -23,6 +23,7 @@ import { supabase } from './supabase';
 
 // AdMob is intentionally configured with Google's test banner during rollout.
 const ADMOB_TEST_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111';
+const ADMOB_TEST_INTERSTITIAL_ID = 'ca-app-pub-3940256099942544/1033173712';
 let admobReadyPromise = null;
 
 async function ensureAdMobReady() {
@@ -157,6 +158,8 @@ const FALLBACK_SERIES = [
 // --------------------------------------------------
 
 function App() {
+  const completedPlaybackCount = useRef(0);
+  const interstitialPrepared = useRef(false);
   const [films, setFilms] = useState(FALLBACK_FILMS);
   const [selected, setSelected] = useState(null);
   const [playing, setPlaying] = useState(false);
@@ -269,6 +272,25 @@ function App() {
       AdMob.hideBanner().catch(() => {});
     };
   }, [activePage, selected, selectedEpisode, authMode]);
+
+  // PRELOAD A TEST INTERSTITIAL IN ADVANCE; DISPLAY ONLY AFTER EVERY 3 VIEWING SESSIONS
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+    let cancelled = false;
+    const prepare = async () => {
+      try {
+        const canRequestAds = await ensureAdMobReady();
+        if (!canRequestAds || cancelled) return;
+        await AdMob.prepareInterstitial({ adId: ADMOB_TEST_INTERSTITIAL_ID });
+        if (!cancelled) interstitialPrepared.current = true;
+      } catch (error) {
+        interstitialPrepared.current = false;
+        console.warn('AdMob interstitial unavailable:', error);
+      }
+    };
+    prepare();
+    return () => { cancelled = true; };
+  }, []);
 
 // LOAD FILMS FROM SUPABASE
   // ------------------------------------------------
@@ -601,11 +623,51 @@ function App() {
     }
   };
 
+  const finishViewingSession = async () => {
+    if (!Capacitor.isNativePlatform()) return;
+    completedPlaybackCount.current += 1;
+    if (completedPlaybackCount.current % 3 !== 0) return;
+    if (!interstitialPrepared.current) {
+      try {
+        await AdMob.prepareInterstitial({ adId: ADMOB_TEST_INTERSTITIAL_ID });
+        interstitialPrepared.current = true;
+      } catch (error) {
+        console.warn('AdMob interstitial was not ready:', error);
+        return;
+      }
+    }
+    try {
+      interstitialPrepared.current = false;
+      await AdMob.hideBanner();
+      await AdMob.showInterstitial();
+    } catch (error) {
+      console.warn('AdMob interstitial could not be shown:', error);
+    } finally {
+      try {
+        await AdMob.prepareInterstitial({ adId: ADMOB_TEST_INTERSTITIAL_ID });
+        interstitialPrepared.current = true;
+      } catch (error) {
+        interstitialPrepared.current = false;
+        console.warn('AdMob could not preload the next interstitial:', error);
+      }
+    }
+  };
+
   const closeFilm = () => {
+    const wasPlaying = playing;
     releasePlaybackSession();
     setSelected(null);
     setPlaying(false);
     setStreamPlaybackUrl('');
+    if (wasPlaying) finishViewingSession();
+  };
+
+  const closeEpisode = () => {
+    const wasViewing = Boolean(selectedEpisode);
+    releasePlaybackSession();
+    setSelectedEpisode(null);
+    setEpisodePlaybackUrl('');
+    if (wasViewing) finishViewingSession();
   };
 
   const playSelectedFilm = async () => {
@@ -1863,7 +1925,7 @@ function App() {
       {selectedEpisode && (
         <div
           className="modal"
-          onClick={() => { releasePlaybackSession(); setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
+          onClick={closeEpisode}
         >
           <div
             className="modalCard playingCard"
@@ -1871,7 +1933,7 @@ function App() {
           >
             <button
               className="close"
-              onClick={() => { releasePlaybackSession(); setSelectedEpisode(null); setEpisodePlaybackUrl(''); }}
+              onClick={closeEpisode}
               aria-label="Close episode"
             >
               <X size={20} />
