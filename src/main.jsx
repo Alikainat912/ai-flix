@@ -1352,6 +1352,35 @@ function App() {
               </section>
             )}
 
+            {/* THE OTHER WOMAN — FEATURED HOMEPAGE HERO */}
+            {activePage === 'home' && (
+              <section
+                className="hero heroPremium baliHero"
+                style={{backgroundImage:"url(https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/Screenshot_20261101_112024_Flow.jpg)"}}
+              >
+                <div className="heroShade" />
+                <div className="heroCopy">
+                  <span className="heroKicker">AI FLIX ORIGINAL SERIES</span>
+                  <span className="eyebrow">A PSYCHOLOGICAL THRILLER</span>
+                  <h1>THE OTHER WOMAN</h1>
+                  <p className="description">
+                    A perfect marriage. An impossible message. A secret that refuses to stay buried.
+                  </p>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      setSelectedSeries(seriesList[0] || FALLBACK_SERIES[0]);
+                      changePage('series-detail');
+                    }}
+                  >
+                    Explore Series <ChevronRight size={18}/>
+                  </button>
+                </div>
+                <div className="heroIndex"><strong>01</strong><span> / AI FLIX ORIGINAL</span></div>
+              </section>
+            )}
+
+
             {/* MOVIE CLIPS — FIRST SECTION ON THE HOMEPAGE */}
             {activePage === 'home' && !query && (
               <section className="movieClipsSection" aria-label="Movie Clips">
@@ -1397,34 +1426,6 @@ function App() {
                     </article>
                   ))}
                 </div>}
-              </section>
-            )}
-
-            {/* THE OTHER WOMAN — FEATURED HOMEPAGE HERO */}
-            {activePage === 'home' && (
-              <section
-                className="hero heroPremium baliHero"
-                style={{backgroundImage:"url(https://wugdmnouiomxtltxmuen.supabase.co/storage/v1/object/public/posters/Screenshot_20261101_112024_Flow.jpg)"}}
-              >
-                <div className="heroShade" />
-                <div className="heroCopy">
-                  <span className="heroKicker">AI FLIX ORIGINAL SERIES</span>
-                  <span className="eyebrow">A PSYCHOLOGICAL THRILLER</span>
-                  <h1>THE OTHER WOMAN</h1>
-                  <p className="description">
-                    A perfect marriage. An impossible message. A secret that refuses to stay buried.
-                  </p>
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      setSelectedSeries(seriesList[0] || FALLBACK_SERIES[0]);
-                      changePage('series-detail');
-                    }}
-                  >
-                    Explore Series <ChevronRight size={18}/>
-                  </button>
-                </div>
-                <div className="heroIndex"><strong>01</strong><span> / AI FLIX ORIGINAL</span></div>
               </section>
             )}
 
