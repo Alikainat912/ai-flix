@@ -509,7 +509,16 @@ function App() {
 
   const isMovieClip = (film) => /movie clip/i.test(film.genre || '');
   const movieClips = useMemo(
-    () => films.filter((film) => isMovieClip(film) && film.streamUid),
+    () => films.filter((film) => isMovieClip(film) && film.streamUid).map((film) => {
+      const marker = '\\nFULL_MOVIE_TITLE: ';
+      const markerIndex = (film.description || '').lastIndexOf(marker);
+      const fullMovieTitle = markerIndex >= 0 ? film.description.slice(markerIndex + marker.length).trim() : '';
+      const clipDescription = markerIndex >= 0 ? film.description.slice(0, markerIndex).trim() : film.description;
+      const fullMovie = fullMovieTitle
+        ? films.find((candidate) => !isMovieClip(candidate) && candidate.title.trim().toLowerCase() === fullMovieTitle.toLowerCase())
+        : null;
+      return { ...film, clipDescription, fullMovie };
+    }),
     [films]
   );
   const isMusicVideo = (film) => /music/i.test(film.genre || '');
@@ -1321,8 +1330,11 @@ function App() {
                         <span className="movieClipTag">AI FLIX CLIP</span>
                         <span className="movieClipTitle">{clip.title}</span>
                       </button>
-                      <p>{clip.description || 'A memorable scene from the AI FLIX collection.'}</p>
-                      <button className="movieClipWatch" onClick={() => openFilm(clip)}>Watch Clip <ChevronRight size={15}/></button>
+                      <p>{clip.clipDescription || 'A memorable scene from the AI FLIX collection.'}</p>
+                      <div className="movieClipActions">
+                        <button className="movieClipWatch" onClick={() => openFilm(clip)}>Watch Clip <ChevronRight size={15}/></button>
+                        {clip.fullMovie && <button className="movieClipFull" onClick={() => openFilm(clip.fullMovie)}>Watch Full Movie <ChevronRight size={15}/></button>}
+                      </div>
                     </article>
                   ))}
                 </div>
