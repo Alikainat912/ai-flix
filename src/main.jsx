@@ -164,6 +164,7 @@ function App() {
   const [selected, setSelected] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [streamPlaybackUrl, setStreamPlaybackUrl] = useState('');
+  const [clipThumbnailUrls, setClipThumbnailUrls] = useState({});
 
   const [query, setQuery] = useState('');
   const [watchlist, setWatchlist] = useState([]);
@@ -426,7 +427,7 @@ function App() {
           country: 'AI FLIX',
           creator: /music/i.test(video.genre || '') ? 'Kainat Ali' : 'AI FLIX',
           description: video.description || 'An original film from AI FLIX.',
-          poster: video.poster_url || (/movie clip/i.test(video.genre || '') ? `https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/${video.cloudflare_uid}/thumbnails/thumbnail.jpg?time=1s&height=640` : ''),
+          poster: video.poster_url || (/movie clip/i.test(video.genre || '') ? '' : ''),
           videoUrl: '',
           streamUid: video.cloudflare_uid
         }));
@@ -517,10 +518,35 @@ function App() {
       const fullMovie = fullMovieTitle
         ? films.find((candidate) => !isMovieClip(candidate) && candidate.title.trim().toLowerCase() === fullMovieTitle.toLowerCase())
         : null;
-      return { ...film, clipDescription, fullMovie };
+      return { ...film, poster: clipThumbnailUrls[film.id] || film.poster, clipDescription, fullMovie };
     }),
     [films]
   );
+  useEffect(() => {
+    let active = true;
+    const loadClipThumbnails = async () => {
+      const clips = films.filter((film) => /movie clip/i.test(film.genre || '') && film.streamUid);
+      const entries = await Promise.all(clips.map(async (clip) => {
+        const { data, error } = await supabase.functions.invoke('create-stream-playback', {
+          body: { videoUid: clip.streamUid, thumbnailOnly: true }
+        });
+        if (error || !data?.token) {
+          console.warn('Could not load Movie Clip thumbnail:', clip.title, error || data?.error);
+          return [clip.id, ''];
+        }
+        const imageUrl = `https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/${data.token}/thumbnails/thumbnail.jpg?time=1s&height=640`;
+        return [clip.id, imageUrl];
+      }));
+      if (active) setClipThumbnailUrls(Object.fromEntries(entries));
+    };
+    if (user && films.some((film) => /movie clip/i.test(film.genre || '') && film.streamUid)) {
+      loadClipThumbnails();
+    } else {
+      setClipThumbnailUrls({});
+    }
+    return () => { active = false; };
+  }, [films, user]);
+
   const isMusicVideo = (film) => /music/i.test(film.genre || '');
   // Show published music videos in the AI FLIX Music catalogue.
   const musicVideos = useMemo(
@@ -1357,7 +1383,7 @@ function App() {
                             return;
                           }
                           image.dataset.fallbackTried = 'true';
-                          image.src = `https://videodelivery.net/${clip.streamUid}/thumbnails/thumbnail.jpg?time=1s&height=640`;
+                          image.style.display = 'none';
                         }} />}
                         <span className="movieClipPlay"><Play size={20} fill="currentColor" /></span>
                         <span className="movieClipTag">AI FLIX CLIP</span>
