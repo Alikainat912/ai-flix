@@ -2,6 +2,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { createRoot } from 'react-dom/client';
+import { Capacitor } from '@capacitor/core';
+import { AdMob, AdmobConsentStatus, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
 import {
   Search,
   Play,
@@ -18,6 +20,28 @@ import SubmitFilm from './SubmitFilm';
 import AdminSubmissions from './AdminSubmissions';
 import TrackSubmission from './TrackSubmission';
 import { supabase } from './supabase';
+
+// AdMob is intentionally configured with Google's test banner during rollout.
+const ADMOB_TEST_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111';
+let admobReadyPromise = null;
+
+async function ensureAdMobReady() {
+  if (!admobReadyPromise) {
+    admobReadyPromise = (async () => {
+      let consentInfo = await AdMob.requestConsentInfo();
+      if (consentInfo.isConsentFormAvailable && consentInfo.status === AdmobConsentStatus.REQUIRED) {
+        consentInfo = await AdMob.showConsentForm();
+      }
+      if (!consentInfo.canRequestAds) return false;
+      await AdMob.initialize();
+      return true;
+    })().catch((error) => {
+      admobReadyPromise = null;
+      throw error;
+    });
+  }
+  return admobReadyPromise;
+}
 
 // --------------------------------------------------
 // FILMS
@@ -214,7 +238,39 @@ function App() {
   }, []);
 
   // ------------------------------------------------
-  // LOAD FILMS FROM SUPABASE
+    // ADMOB TEST BANNER — HOME/BROWSE ONLY, NEVER OVER VIDEO PLAYBACK
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+    const shouldShowBanner =
+      (activePage === 'home' || activePage === 'browse') &&
+      !selected && !selectedEpisode && !authMode;
+    let cancelled = false;
+    const updateBanner = async () => {
+      try {
+        if (!shouldShowBanner) {
+          await AdMob.hideBanner();
+          return;
+        }
+        const canRequestAds = await ensureAdMobReady();
+        if (!canRequestAds || cancelled) return;
+        await AdMob.showBanner({
+          adId: ADMOB_TEST_BANNER_ID,
+          adSize: BannerAdSize.ADAPTIVE_BANNER,
+          position: BannerAdPosition.BOTTOM_CENTER,
+          margin: 0
+        });
+      } catch (error) {
+        console.warn('AdMob banner unavailable:', error);
+      }
+    };
+    updateBanner();
+    return () => {
+      cancelled = true;
+      AdMob.hideBanner().catch(() => {});
+    };
+  }, [activePage, selected, selectedEpisode, authMode]);
+
+// LOAD FILMS FROM SUPABASE
   // ------------------------------------------------
 
   useEffect(() => {
