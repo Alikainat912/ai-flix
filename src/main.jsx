@@ -520,7 +520,7 @@ function App() {
         : null;
       return { ...film, poster: clipThumbnailUrls[film.id] || film.poster, clipDescription, fullMovie };
     }),
-    [films]
+    [films, clipThumbnailUrls]
   );
   useEffect(() => {
     let active = true;
