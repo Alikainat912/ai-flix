@@ -507,11 +507,16 @@ function App() {
   // SEARCH
   // ------------------------------------------------
 
+  const isMovieClip = (film) => /movie clip/i.test(film.genre || '');
+  const movieClips = useMemo(
+    () => films.filter((film) => isMovieClip(film) && film.streamUid),
+    [films]
+  );
   const isMusicVideo = (film) => /music/i.test(film.genre || '');
   // Show published music videos in the AI FLIX Music catalogue.
   const musicVideos = useMemo(
     () => films
-      .filter((film) => isMusicVideo(film) && !/^(delusion)$/i.test((film.title || '').trim()))
+      .filter((film) => isMusicVideo(film) && !isMovieClip(film) && !/^(delusion)$/i.test((film.title || '').trim()))
       .sort((a, b) => {
         const featuredTitle = 'i was born to be a legend';
         const aFeatured = (a.title || '').trim().toLowerCase() === featuredTitle;
@@ -523,7 +528,7 @@ function App() {
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
-    const movieCatalogue = films.filter((film) => !isMusicVideo(film));
+    const movieCatalogue = films.filter((film) => !isMusicVideo(film) && !isMovieClip(film));
     if (!q) return movieCatalogue;
 
     return movieCatalogue.filter((film) =>
@@ -1292,6 +1297,38 @@ function App() {
           /* HOME AND MOVIE BROWSE PAGES */
 
           <>
+            {/* MOVIE CLIPS — FIRST SECTION ON THE HOMEPAGE */}
+            {activePage === 'home' && !query && movieClips.length > 0 && (
+              <section className="movieClipsSection" aria-label="Movie Clips">
+                <div className="movieClipsHeader">
+                  <div>
+                    <span className="eyebrow">THE SCENES YOU'LL REMEMBER</span>
+                    <h2>Movie Clips</h2>
+                    <p>Watch a moment. Discover the full story.</p>
+                  </div>
+                  <span className="movieClipsCount">{String(movieClips.length).padStart(2, '0')} CLIPS</span>
+                </div>
+                <div className="movieClipsRail">
+                  {movieClips.map((clip) => (
+                    <article className="movieClipCard" key={clip.id}>
+                      <button
+                        className="movieClipPoster"
+                        onClick={() => openFilm(clip)}
+                        style={clip.poster ? { backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.08)),url("${clip.poster}")` } : undefined}
+                        aria-label={`Watch clip: ${clip.title}`}
+                      >
+                        <span className="movieClipPlay"><Play size={20} fill="currentColor" /></span>
+                        <span className="movieClipTag">AI FLIX CLIP</span>
+                        <span className="movieClipTitle">{clip.title}</span>
+                      </button>
+                      <p>{clip.description || 'A memorable scene from the AI FLIX collection.'}</p>
+                      <button className="movieClipWatch" onClick={() => openFilm(clip)}>Watch Clip <ChevronRight size={15}/></button>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* AI FLIX CINEMATIC BRAND TRAILER */}
             {activePage === 'home' && (
               <section className="brandTrailerSection" aria-label="AI FLIX brand trailer">
@@ -1897,7 +1934,7 @@ function App() {
                   onClick={playSelectedFilm}
                 >
                   <Play size={18} fill="currentColor" />
-                  {playing ? 'Playing' : isMusicVideo(selected) ? 'Play Music Video' : 'Play Film'}
+                  {playing ? 'Playing' : isMovieClip(selected) ? 'Play Clip' : isMusicVideo(selected) ? 'Play Music Video' : 'Play Film'}
                 </button>
 
                 <button
