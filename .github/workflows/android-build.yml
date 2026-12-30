@@ -72,7 +72,7 @@ jobs:
               node = ET.SubElement(app, "meta-data")
           node.set(f"{{{ns}}}name", key)
           node.set(f"{{{ns}}}value", "@string/admob_app_id")
-          manifest.write_text('<?xml version="1.0" encoding="utf-8"?>\\n' + ET.tostring(root, encoding="unicode"))
+          manifest.write_text('<?xml version="1.0" encoding="utf-8"?>' + chr(10) + ET.tostring(root, encoding="unicode"))
           values = Path("android/app/src/main/res/values")
           values.mkdir(parents=True, exist_ok=True)
           strings = values / "strings.xml"
