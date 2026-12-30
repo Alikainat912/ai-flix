@@ -41,7 +41,7 @@ export default function Studio({ onPublished }) {
       if (onPublished) onPublished(data.video);
       setPending(null);
       try { window.localStorage.removeItem(PENDING_KEY); } catch {}
-      setMessage('Published successfully. Your film is now in the AI FLIX catalogue.');
+      setMessage(item.genre === 'Movie Clip' ? 'Published successfully. Your clip will appear in the Movie Clips section on the homepage.' : 'Published successfully. Your film is now in the AI FLIX catalogue.');
       setFile(null); setTitle(''); setDescription(''); setPosterUrl(''); setProgress(100);
     } catch (error) {
       setPending(item);
