@@ -426,7 +426,7 @@ function App() {
           country: 'AI FLIX',
           creator: /music/i.test(video.genre || '') ? 'Kainat Ali' : 'AI FLIX',
           description: video.description || 'An original film from AI FLIX.',
-          poster: video.poster_url || (/movie clip/i.test(video.genre || '') ? `https://videodelivery.net/${video.cloudflare_uid}/thumbnails/thumbnail.jpg` : ''),
+          poster: video.poster_url || (/movie clip/i.test(video.genre || '') ? `https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/${video.cloudflare_uid}/thumbnails/thumbnail.jpg?time=1s&height=640` : ''),
           videoUrl: '',
           streamUid: video.cloudflare_uid
         }));
@@ -1306,6 +1306,26 @@ function App() {
           /* HOME AND MOVIE BROWSE PAGES */
 
           <>
+            {/* AI FLIX CINEMATIC BRAND TRAILER */}
+            {activePage === 'home' && (
+              <section className="brandTrailerSection" aria-label="AI FLIX brand trailer">
+                <div className="brandTrailerHeading">
+                  <span className="eyebrow">THE AI FLIX STORY</span>
+                  <h1>AI FLIX <em>— The Beginning of Something Greater</em></h1>
+                  <p>Your Home for Cinema.</p>
+                </div>
+                <div className="brandTrailerFrame">
+                  <iframe
+                    src="https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/8ac6f743618c117930f379ea4905a9e3/iframe?autoplay=true&muted=true&controls=true&loop=true&preload=true"
+                    title="AI FLIX — The Beginning of Something Greater"
+                    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                    allowFullScreen
+                    loading="eager"
+                  />
+                </div>
+              </section>
+            )}
+
             {/* MOVIE CLIPS — FIRST SECTION ON THE HOMEPAGE */}
             {activePage === 'home' && !query && (
               <section className="movieClipsSection" aria-label="Movie Clips">
@@ -1328,9 +1348,17 @@ function App() {
                       <button
                         className="movieClipPoster"
                         onClick={() => openFilm(clip)}
-                        style={clip.poster ? { backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.08)),url("${clip.poster}")` } : undefined}
                         aria-label={`Watch clip: ${clip.title}`}
                       >
+                        {clip.poster && <img className="movieClipThumbnail" src={clip.poster} alt="" loading="lazy" onError={(event) => {
+                          const image = event.currentTarget;
+                          if (image.dataset.fallbackTried) {
+                            image.style.display = 'none';
+                            return;
+                          }
+                          image.dataset.fallbackTried = 'true';
+                          image.src = `https://videodelivery.net/${clip.streamUid}/thumbnails/thumbnail.jpg?time=1s&height=640`;
+                        }} />}
                         <span className="movieClipPlay"><Play size={20} fill="currentColor" /></span>
                         <span className="movieClipTag">AI FLIX CLIP</span>
                         <span className="movieClipTitle">{clip.title}</span>
@@ -1343,26 +1371,6 @@ function App() {
                     </article>
                   ))}
                 </div>}
-              </section>
-            )}
-
-            {/* AI FLIX CINEMATIC BRAND TRAILER */}
-            {activePage === 'home' && (
-              <section className="brandTrailerSection" aria-label="AI FLIX brand trailer">
-                <div className="brandTrailerHeading">
-                  <span className="eyebrow">THE AI FLIX STORY</span>
-                  <h1>AI FLIX <em>— The Beginning of Something Greater</em></h1>
-                  <p>Your Home for Cinema.</p>
-                </div>
-                <div className="brandTrailerFrame">
-                  <iframe
-                    src="https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/8ac6f743618c117930f379ea4905a9e3/iframe?autoplay=true&muted=true&controls=true&loop=true&preload=true"
-                    title="AI FLIX — The Beginning of Something Greater"
-                    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-                    allowFullScreen
-                    loading="eager"
-                  />
-                </div>
               </section>
             )}
 
