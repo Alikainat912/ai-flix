@@ -15,6 +15,7 @@ export default function Studio({ onPublished }) {
   const [title, setTitle] = useState('');
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [genre, setGenre] = useState('Original Cinema');
+  const [contentType, setContentType] = useState('film');
   const [description, setDescription] = useState('');
   const [posterUrl, setPosterUrl] = useState('');
   const [progress, setProgress] = useState(0);
@@ -57,7 +58,7 @@ export default function Studio({ onPublished }) {
     if (!Number.isInteger(releaseYear) || releaseYear < 1888 || releaseYear > 2200) { setMessage('Enter a valid release year.'); return; }
     setBusy(true); setProgress(0); setMessage('Preparing secure upload…');
     try {
-      const { data: init, error: initError } = await supabase.functions.invoke('create-stream-upload', { body: { fileSize: file.size, fileName: file.name, maxDurationSeconds: 14400 } });
+      const { data: init, error: initError } = await supabase.functions.invoke('create-stream-upload', { body: { fileSize: file.size, fileName: file.name, maxDurationSeconds: contentType === 'clip' ? 60 : 14400 } });
       if (initError || !init?.uploadUrl || !init?.videoUid) throw new Error(init?.error || initError?.message || 'Could not prepare upload.');
       setMessage('Uploading… Keep AI FLIX open until complete.');
       await new Promise((resolve, reject) => {
@@ -71,7 +72,7 @@ export default function Studio({ onPublished }) {
         });
         job.start();
       });
-      const item = { videoUid: init.videoUid, title: title.trim(), description: description.trim(), year: releaseYear, genre: genre.trim(), posterUrl: posterUrl.trim() };
+      const item = { videoUid: init.videoUid, title: title.trim(), description: description.trim(), year: releaseYear, genre: contentType === 'clip' ? 'Movie Clip' : genre.trim(), posterUrl: posterUrl.trim() };
       setPending(item);
       try { window.localStorage.setItem(PENDING_KEY, JSON.stringify(item)); } catch {}
       setProgress(100);
@@ -91,7 +92,7 @@ export default function Studio({ onPublished }) {
   return <section className="section" style={{ maxWidth: 850, margin: '0 auto' }}>
     <div className="eyebrow">AI FLIX CREATOR TOOLS</div>
     <h1 style={{ fontSize: 'clamp(30px, 5vw, 46px)', marginTop: 0 }}>Video Studio</h1>
-    <p className="description">Upload your own films directly from your phone. Large files use resumable upload with automatic retry.</p>
+    <p className="description">Upload films and short movie clips directly from your phone. Clips are displayed in the Movie Clips section at the top of the homepage and are limited to 60 seconds.</p>
     <div style={{ display: 'grid', gap: 14, background: '#14161d', border: '1px solid var(--border)', borderRadius: 12, padding: 20 }}>
       <div style={{ display: 'grid', gap: 10, padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
         <strong style={{ color: '#fff', fontSize: 14 }}>Import existing Cloudflare video</strong>
@@ -101,7 +102,7 @@ export default function Studio({ onPublished }) {
           if (!existingUid.trim() || !title.trim()) { setMessage('Enter the Cloudflare Video ID and film title first.'); return; }
           const releaseYear = Number(year);
           if (!Number.isInteger(releaseYear) || releaseYear < 1888 || releaseYear > 2200) { setMessage('Enter a valid release year.'); return; }
-          publish({ videoUid: existingUid.trim(), title: title.trim(), description: description.trim(), year: releaseYear, genre: genre.trim(), posterUrl: posterUrl.trim() });
+          publish({ videoUid: existingUid.trim(), title: title.trim(), description: description.trim(), year: releaseYear, genre: contentType === 'clip' ? 'Movie Clip' : genre.trim(), posterUrl: posterUrl.trim() });
         }} disabled={busy || !existingUid.trim() || !title.trim()}>Import and publish existing video</button>
       </div>
       {pending && <div style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
@@ -110,15 +111,21 @@ export default function Studio({ onPublished }) {
       </div>}
       <label style={{ display: 'grid', gap: 8, color: '#ddd', fontSize: 13 }}>Video file<input type="file" accept="video/*,.mkv,.mov,.mp4,.webm" onChange={e => setFile(e.target.files?.[0] || null)} disabled={busy || !!pending} /></label>
       {file && <p style={{ margin: 0, color: '#aaa', fontSize: 12 }}>{file.name} · {(file.size / 1048576).toFixed(1)} MB</p>}
-      <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Film title" disabled={busy || !!pending} />
+      <label style={{ display: 'grid', gap: 8, color: '#ddd', fontSize: 13 }}>Content type
+        <select value={contentType} onChange={e => { setContentType(e.target.value); if (e.target.value === 'clip') setGenre('Movie Clip'); else if (genre === 'Movie Clip') setGenre('Original Cinema'); }} disabled={busy || !!pending} style={{ minHeight: 44, padding: 10, color: '#f5f5f7', background: '#0d0f15', border: '1px solid #30323d', borderRadius: 6 }}>
+          <option value="film">Full film / music video</option>
+          <option value="clip">Movie clip (maximum 60 seconds)</option>
+        </select>
+      </label>
+      <input value={title} onChange={e => setTitle(e.target.value)} placeholder={contentType === 'clip' ? 'Clip title (e.g. The Final Confrontation)' : 'Film title'} disabled={busy || !!pending} />
       <input value={year} onChange={e => setYear(e.target.value)} type="number" placeholder="Release year" disabled={busy || !!pending} />
-      <input value={genre} onChange={e => setGenre(e.target.value)} placeholder="Genre" disabled={busy || !!pending} />
+      <input value={genre} onChange={e => setGenre(e.target.value)} placeholder="Genre" disabled={busy || !!pending || contentType === 'clip'} />
       <input value={posterUrl} onChange={e => setPosterUrl(e.target.value)} placeholder="Poster image URL (optional)" disabled={busy || !!pending} />
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Film description (optional)" rows={4} disabled={busy || !!pending} />
       {busy && <div style={{ height: 8, background: '#30323a', borderRadius: 20, overflow: 'hidden' }}><div style={{ height: '100%', width: progress + '%', background: 'var(--red)' }} /></div>}
       {busy && <p style={{ margin: 0, color: '#ddd', fontSize: 13 }}>{progress}% uploaded</p>}
       {message && <p role="status" style={{ margin: 0, color: '#ddd', fontSize: 13, lineHeight: 1.6 }}>{message}</p>}
-      <button className="primary" onClick={upload} disabled={busy || !!pending || !file || !title.trim()}>{busy ? 'Uploading…' : 'Upload and Publish Film'}</button>
+      <button className="primary" onClick={upload} disabled={busy || !!pending || !file || !title.trim()}>{busy ? 'Uploading…' : '{contentType === 'clip' ? 'Upload and Publish Clip' : 'Upload and Publish Film'}'}</button>
       <p style={{ margin: 0, color: '#858792', fontSize: 11, lineHeight: 1.6 }}>Only the AI FLIX administrator account can complete uploads. Keep this screen open during transfer. Cloudflare may need additional time to process the video.</p>
     </div>
   </section>;
