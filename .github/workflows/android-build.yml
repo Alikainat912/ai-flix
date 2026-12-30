@@ -53,6 +53,39 @@ jobs:
           npx --yes @capacitor/assets generate --android
       - name: Sync app assets and native billing plugin
         run: npx cap sync android
+      - name: Configure AdMob application ID
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          ns = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", ns)
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("AndroidManifest.xml has no application element")
+          key = "com.google.android.gms.ads.APPLICATION_ID"
+          node = next((n for n in app.findall("meta-data") if n.get(f"{{{ns}}}name") == key), None)
+          if node is None:
+              node = ET.SubElement(app, "meta-data")
+          node.set(f"{{{ns}}}name", key)
+          node.set(f"{{{ns}}}value", "@string/admob_app_id")
+          manifest.write_text('<?xml version="1.0" encoding="utf-8"?>\\n' + ET.tostring(root, encoding="unicode"))
+          values = Path("android/app/src/main/res/values")
+          values.mkdir(parents=True, exist_ok=True)
+          strings = values / "strings.xml"
+          if strings.exists():
+              sr = ET.parse(strings).getroot()
+          else:
+              sr = ET.Element("resources")
+          item = next((n for n in sr.findall("string") if n.get("name") == "admob_app_id"), None)
+          if item is None:
+              item = ET.SubElement(sr, "string", {"name": "admob_app_id"})
+          item.text = "ca-app-pub-9481704868773879~5590796347"
+          ET.ElementTree(sr).write(strings, encoding="utf-8", xml_declaration=True)
+          PY
       - name: Configure Android upload signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -75,9 +108,9 @@ jobs:
           s = p.read_text()
 
           import re
-          s, version_count = re.subn(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>7', s, count=1)
+          s, version_count = re.subn(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>8', s, count=1)
           if version_count != 1:
-              raise SystemExit("Could not find Android versionCode to update to 7")
+              raise SystemExit("Could not find Android versionCode to update to 8")
 
           def block_bounds(source, opening):
               brace = source.find("{", opening)
