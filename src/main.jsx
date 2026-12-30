@@ -508,7 +508,7 @@ function App() {
 
   const isMovieClip = (film) => /movie clip/i.test(film.genre || '');
   const movieClips = useMemo(
-    () => films.filter((film) => isMovieClip(film) && film.streamUid).map((film) => {
+    () => films.filter((film) => isMovieClip(film) && film.streamUid && !/^zindagi$/i.test((film.title || '').trim())).map((film) => {
       const marker = '\\nFULL_MOVIE_TITLE: ';
       const markerIndex = (film.description || '').lastIndexOf(marker);
       const fullMovieTitle = markerIndex >= 0 ? film.description.slice(markerIndex + marker.length).trim() : '';
@@ -523,7 +523,7 @@ function App() {
   useEffect(() => {
     let active = true;
     const loadClipThumbnails = async () => {
-      const clips = films.filter((film) => /movie clip/i.test(film.genre || '') && film.streamUid);
+      const clips = films.filter((film) => /movie clip/i.test(film.genre || '') && film.streamUid && !/^zindagi$/i.test((film.title || '').trim()));
       const entries = await Promise.all(clips.map(async (clip) => {
         const { data, error } = await supabase.functions.invoke('create-stream-playback', {
           body: { videoUid: clip.streamUid, thumbnailOnly: true }
@@ -537,7 +537,7 @@ function App() {
       }));
       if (active) setClipThumbnailUrls(Object.fromEntries(entries));
     };
-    if (user && films.some((film) => /movie clip/i.test(film.genre || '') && film.streamUid)) {
+    if (user && films.some((film) => /movie clip/i.test(film.genre || '') && film.streamUid && !/^zindagi$/i.test((film.title || '').trim()))) {
       loadClipThumbnails();
     } else {
       setClipThumbnailUrls({});
