@@ -103,7 +103,7 @@ export default function Studio({ onPublished }) {
           if (!existingUid.trim() || !title.trim()) { setMessage('Enter the Cloudflare Video ID and film title first.'); return; }
           const releaseYear = Number(year);
           if (!Number.isInteger(releaseYear) || releaseYear < 1888 || releaseYear > 2200) { setMessage('Enter a valid release year.'); return; }
-          publish({ videoUid: existingUid.trim(), title: title.trim(), description: description.trim(), year: releaseYear, genre: contentType === 'clip' ? 'Movie Clip' : genre.trim(), posterUrl: posterUrl.trim() });
+          publish({ videoUid: existingUid.trim(), title: title.trim(), description: contentType === 'clip' && fullMovieTitle.trim() ? description.trim() + '\\nFULL_MOVIE_TITLE: ' + fullMovieTitle.trim() : description.trim(), year: releaseYear, genre: contentType === 'clip' ? 'Movie Clip' : genre.trim(), posterUrl: posterUrl.trim() });
         }} disabled={busy || !existingUid.trim() || !title.trim()}>Import and publish existing video</button>
       </div>
       {pending && <div style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
