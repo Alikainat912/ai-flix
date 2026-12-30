@@ -938,7 +938,6 @@ function App() {
           </button>
           <button onClick={() => changePage('about')}>About Us</button>
           {isAdmin && <button onClick={() => changePage('studio')}>Studio</button>}
-          {isAdmin && <button onClick={() => changePage('submissions')}>Film Submissions</button>}
         </nav>
 
         <div className="navRight">
