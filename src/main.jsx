@@ -1374,11 +1374,11 @@ function App() {
 
             {/* MOVIE CLIPS — FIRST SECTION ON THE HOMEPAGE */}
             {activePage === 'home' && !query && (
-              <section className="movieClipsSection" aria-label="Movie Clips">
+              <section className="movieClipsSection" aria-label="Untold Confessions">
                 <div className="movieClipsHeader">
                   <div>
                     <span className="eyebrow">THE SCENES YOU'LL REMEMBER</span>
-                    <h2>Movie Clips</h2>
+                    <h2>Untold Confessions</h2>
                     <p>Watch a moment. Discover the full story.</p>
                   </div>
                   <span className="movieClipsCount">{String(movieClips.length).padStart(2, '0')} CLIPS</span>
