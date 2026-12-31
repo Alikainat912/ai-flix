@@ -523,13 +523,17 @@ function App() {
   useEffect(() => {
     let active = true;
     const loadClipThumbnails = async () => {
-      const clips = films.filter((film) => /movie clip/i.test(film.genre || '') && film.streamUid && !/^zindagi$/i.test((film.title || '').trim()));
-      const entries = await Promise.all(clips.map(async (clip) => {
+      const thumbnailVideos = films.filter((film) =>
+        ((/movie clip/i.test(film.genre || '') && !/^zindagi$/i.test((film.title || '').trim())) ||
+          (/music/i.test(film.genre || '') && !/^(delusion)$/i.test((film.title || '').trim()))) &&
+        film.streamUid
+      );
+      const entries = await Promise.all(thumbnailVideos.map(async (clip) => {
         const { data, error } = await supabase.functions.invoke('create-stream-playback', {
           body: { videoUid: clip.streamUid, thumbnailOnly: true }
         });
         if (error || !data?.token) {
-          console.warn('Could not load Movie Clip thumbnail:', clip.title, error || data?.error);
+          console.warn('Could not load video thumbnail:', clip.title, error || data?.error);
           return [clip.id, ''];
         }
         const imageUrl = `https://customer-rj4uc1jy6dl9xr21.cloudflarestream.com/${data.token}/thumbnails/thumbnail.jpg?time=1s&height=640`;
@@ -537,7 +541,11 @@ function App() {
       }));
       if (active) setClipThumbnailUrls(Object.fromEntries(entries));
     };
-    if (user && films.some((film) => /movie clip/i.test(film.genre || '') && film.streamUid && !/^zindagi$/i.test((film.title || '').trim()))) {
+    if (user && films.some((film) =>
+      film.streamUid &&
+      ((/movie clip/i.test(film.genre || '') && !/^zindagi$/i.test((film.title || '').trim())) ||
+        (/music/i.test(film.genre || '') && !/^(delusion)$/i.test((film.title || '').trim())))
+    )) {
       loadClipThumbnails();
     } else {
       setClipThumbnailUrls({});
@@ -550,13 +558,14 @@ function App() {
   const musicVideos = useMemo(
     () => films
       .filter((film) => isMusicVideo(film) && !isMovieClip(film) && !/^(delusion)$/i.test((film.title || '').trim()))
+      .map((film) => ({ ...film, poster: clipThumbnailUrls[film.id] || film.poster }))
       .sort((a, b) => {
-        const featuredTitle = 'i was born to be a legend';
-        const aFeatured = (a.title || '').trim().toLowerCase() === featuredTitle;
-        const bFeatured = (b.title || '').trim().toLowerCase() === featuredTitle;
-        return Number(bFeatured) - Number(aFeatured);
+        const featuredTitles = ['aaj hum azaad', 'i was born to be a legend'];
+        const aRank = featuredTitles.indexOf((a.title || '').trim().toLowerCase());
+        const bRank = featuredTitles.indexOf((b.title || '').trim().toLowerCase());
+        return (aRank < 0 ? featuredTitles.length : aRank) - (bRank < 0 ? featuredTitles.length : bRank);
       }),
-    [films]
+    [films, clipThumbnailUrls]
   );
 
   const filtered = useMemo(() => {
