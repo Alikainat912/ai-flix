@@ -55,19 +55,22 @@ Deno.serve(async (req) => {
   
     }
 
-    // Reassert privacy for legacy videos imported before signed playback was enabled.
-    const privacyResponse = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${video.cloudflare_uid}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${cfToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ uid: video.cloudflare_uid, requireSignedURLs: true }),
-    });
-    const privacyResult = await privacyResponse.json();
-    if (!privacyResponse.ok || !privacyResult.success || privacyResult.result?.requireSignedURLs !== true) {
-      console.error("Could not enforce signed URLs for playback:", privacyResponse.status);
-      return json({ error: "This title is not yet secured for AI FLIX playback." }, 502);
+    // Playback requests reassert privacy for legacy videos. Thumbnail requests
+    // only need a short-lived signed token and must not mutate Stream settings.
+    if (!thumbnailOnly) {
+      const privacyResponse = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${video.cloudflare_uid}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${cfToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ uid: video.cloudflare_uid, requireSignedURLs: true }),
+      });
+      const privacyResult = await privacyResponse.json();
+      if (!privacyResponse.ok || !privacyResult.success || privacyResult.result?.requireSignedURLs !== true) {
+        console.error("Could not enforce signed URLs for playback:", privacyResponse.status);
+        return json({ error: "This title is not yet secured for AI FLIX playback." }, 502);
+      }
     }
 
     const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/stream/${video.cloudflare_uid}/token`, {
