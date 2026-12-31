@@ -508,7 +508,7 @@ function App() {
 
   const isMovieClip = (film) => /movie clip/i.test(film.genre || '');
   const movieClips = useMemo(
-    () => films.filter((film) => isMovieClip(film) && film.streamUid && !/^zindagi$/i.test((film.title || '').trim())).map((film) => {
+    () => films.filter((film) => isMovieClip(film) && film.streamUid && !/^(zindagi|sacrifice|no regrets)$/i.test((film.title || '').trim())).map((film) => {
       const marker = '\\nFULL_MOVIE_TITLE: ';
       const markerIndex = (film.description || '').lastIndexOf(marker);
       const fullMovieTitle = markerIndex >= 0 ? film.description.slice(markerIndex + marker.length).trim() : '';
